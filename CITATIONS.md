@@ -72,18 +72,6 @@
 
   > Edgar RC, Flyvbjerg H. Error filtering, pair assembly and error correction for next-generation sequencing reads. Bioinformatics. 2015 Nov 1;31(21):3476-82. doi: 10.1093/bioinformatics/btv401.
 
-- [pysam](https://github.com/pysam-developers/pysam)
-
-  > Heger A, Jacobs K, et al. pysam: a Python module for reading, manipulating and writing genomic data sets. https://github.com/pysam-developers/pysam
-
-- [Polars](https://github.com/pola-rs/polars)
-
-  > Vink R, et al. Polars: Lightning-fast DataFrame library for Rust and Python. https://github.com/pola-rs/polars
-
-- [Biopython](https://doi.org/10.1093/bioinformatics/btp163)
-
-  > Cock PJ, Antao T, Chang JT, Chapman BA, Cox CJ, Dalke A, Friedberg I, Hamelryck T, Kauff F, Wilczynski B, de Hoon MJ. Biopython: freely available Python tools for computational molecular biology and bioinformatics. Bioinformatics. 2009 Jun 1;25(11):1422-3. doi: 10.1093/bioinformatics/btp163.
-
 - [NumPy](https://www.nature.com/articles/s41586-020-2649-2)
 
   > Harris CR, Millman KJ, van der Walt SJ, et al. Array programming with NumPy. Nature. 2020;585(7825):357-362. doi: 10.1038/s41586-020-2649-2.
@@ -111,6 +99,10 @@
 - [ggplot2](https://ggplot2.tidyverse.org/)
 
   > Wickham H. ggplot2: Elegant Graphics for Data Analysis. Springer-Verlag New York; 2016. ISBN: 978-3-319-24277-4.
+
+- [data.table](https://cran.r-project.org/package=data.table)
+
+  > Barrett T, Dowle M, Srinivasan A, Gorecki J, Chirico M, Hocking T, Schwendinger B, Krylov I. data.table: Extension of `data.frame`. R package. https://CRAN.R-project.org/package=data.table
 
 - [DiMSum](https://link.springer.com/article/10.1186/s13059-020-02091-3)
 

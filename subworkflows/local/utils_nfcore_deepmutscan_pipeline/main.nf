@@ -464,49 +464,61 @@ def warnLowBaseQuality(rows, base_qual) {
 //
 def toolCitationText() {
     // Only the tools this run actually used, so the methods text matches the command line.
+    def fd         = params.error_correction == 'false_doubles'
+    def signatures = fd && !asBool(params.skip_error_signatures)
     def citations = [
         "Tools used in the workflow included:",
-        "dms_data_lint (after fq lint, St. Jude Rust Labs),",
-        "Falco (de Sena Brandine and Smith 2019),",
-        "ISA-L (Intel),",
-        "BWA-MEM (Li 2013),",
-        "SAMtools (Danecek et al. 2021),",
-        "VSEARCH (Rognes et al. 2016),",
-        "pysam (Heger et al.),",
-        "Polars (Vink et al.),",
-        "Biopython (Cock et al. 2009),",
-        "Biostrings (Pages et al.),",
+        "dms_data_lint (Stammnitz), which runs the checks of fq lint (St. Jude Rust Labs), and Falco (de Sena Brandine and Smith 2019) for raw read checks and quality control, with ISA-L (Intel) for decompression,",
+        "VSEARCH (Rognes et al. 2016) for read-pair merging, with posterior base qualities after Edgar and Flyvbjerg (2015),",
+        "bwa-mem3 (Fulcrum Genomics), derived from BWA-MEM2 (Vasimuddin et al. 2019) and BWA-MEM (Li 2013), for alignment,",
+        "SAMtools (Danecek et al. 2021) for alignment filtering,",
+        "dms_count (Stammnitz and Wehnert) on HTSlib (Bonfield et al. 2021) for variant counting,",
+        fd ? "dms-fdmcorrect (Stammnitz) for the false-double-mutant error correction," : "",
+        "R (R Core Team) with ggplot2 (Wickham 2016),",
+        asBool(params.dimsum) ? "data.table (Barrett et al.)," : "",
+        signatures ? "COSMIC mutational signatures (Alexandrov et al. 2020), FFPE signatures (Guo et al. 2022) and SigProfilerMatrixGenerator trinucleotide counts (Bergstrom et al. 2019) for the error spectrum," : "",
+        "Python with NumPy (Harris et al. 2020) and pandas (McKinney 2010) for the reports,",
         asBool(params.dimsum) ? "DiMSum (Faure et al. 2020)," : "",
-        asBool(params.mutscan) ? "mutscan (Soneson et al. 2023)," : "",
-        asBool(params.mutscan) ? "edgeR (Robinson et al. 2010)," : "",
-        asBool(params.mutscan) ? "limma (Ritchie et al. 2015)," : "",
+        asBool(params.mutscan) ? "edgeR (Robinson et al. 2010) and limma (Ritchie et al. 2015), following mutscan (Soneson et al. 2023)," : "",
         params.pdb ? "3Dmol.js (Rego and Koes 2015)," : "",
-        "MultiQC (Ewels et al. 2016)",
-        "."
+        "MultiQC (Ewels et al. 2016), and nf-co2footprint for the carbon footprint, following Green Algorithms (Lannelongue et al. 2021)."
     ]
 
     return citations.findAll { entry -> entry != "" }.join(' ').trim()
 }
 
 def toolBibliographyText() {
+    def fd         = params.error_correction == 'false_doubles'
+    def signatures = fd && !asBool(params.skip_error_signatures)
     def references = [
         "<li>Stammnitz MR. dms-data-lint: integrity and format checks of paired-end FASTQ files. URL: https://github.com/MaximilianStammnitz/dms-data-lint</li>",
         "<li>St. Jude Rust Labs. fq: FASTQ file manipulation and validation. URL: https://github.com/stjude-rust-labs/fq</li>",
         "<li>Intel Corporation. ISA-L: Intelligent Storage Acceleration Library. URL: https://github.com/intel/isa-l</li>",
         "<li>de Sena Brandine G, Smith AD. (2019) Falco: high-speed FastQC emulation for quality control of sequencing data. F1000Research, 8, 1874. doi: 10.12688/f1000research.21142.2</li>",
+        "<li>Rognes T, Flouri T, Nichols B, Quince C, Mahe F. (2016) VSEARCH: a versatile open source tool for metagenomics. PeerJ, 4, e2584. doi: 10.7717/peerj.2584</li>",
+        "<li>Edgar RC, Flyvbjerg H. (2015) Error filtering, pair assembly and error correction for next-generation sequencing reads. Bioinformatics, 31(21), 3476-3482. doi: 10.1093/bioinformatics/btv401</li>",
+        "<li>Fulcrum Genomics. bwa-mem3: a short-read aligner derived from bwa-mem2. URL: https://github.com/fg-labs/bwa-mem3</li>",
+        "<li>Vasimuddin M, Misra S, Li H, Aluru S. (2019) Efficient architecture-aware acceleration of BWA-MEM for multicore systems. IEEE IPDPS 2019, 314-324. doi: 10.1109/IPDPS.2019.00041</li>",
         "<li>Li H. (2013) Aligning sequence reads, clone sequences and assembly contigs with BWA-MEM. arXiv:1303.3997. doi: 10.48550/arXiv.1303.3997</li>",
         "<li>Danecek P, Bonfield JK, Liddle J, et al. (2021) Twelve years of SAMtools and BCFtools. Gigascience, 10(2), giab008. doi: 10.1093/gigascience/giab008</li>",
-        "<li>Rognes T, Flouri T, Nichols B, Quince C, Mahe F. (2016) VSEARCH: a versatile open source tool for metagenomics. PeerJ, 4, e2584. doi: 10.7717/peerj.2584</li>",
-        "<li>Heger A, Jacobs K, et al. pysam: a Python module for reading, manipulating and writing genomic data sets. URL: https://github.com/pysam-developers/pysam</li>",
-        "<li>Vink R, et al. Polars: a lightning-fast DataFrame library for Rust and Python. URL: https://github.com/pola-rs/polars</li>",
-        "<li>Cock PJ, Antao T, Chang JT, et al. (2009) Biopython: freely available Python tools for computational molecular biology and bioinformatics. Bioinformatics, 25(11), 1422-1423. doi: 10.1093/bioinformatics/btp163</li>",
-        "<li>Pages H, Aboyoun P, Gentleman R, DebRoy S. Biostrings: efficient manipulation of biological strings. R package. doi: 10.18129/B9.bioc.Biostrings</li>",
+        "<li>Stammnitz MR, Wehnert B. dms_count: a single-pass variant counter for deep mutational scanning alignments. URL: https://github.com/MaximilianStammnitz/dms-count</li>",
+        fd ? "<li>Stammnitz MR. dms-fdmcorrect: sequencing-error correction of deep mutational scanning counts by false double mutants. URL: https://github.com/MaximilianStammnitz/dms-fdmcorrect</li>" : "",
+        "<li>Bonfield JK, Marshall J, Danecek P, et al. (2021) HTSlib: C library for reading/writing high-throughput sequencing data. Gigascience, 10(2), giab007. doi: 10.1093/gigascience/giab007</li>",
+        "<li>R Core Team. R: A Language and Environment for Statistical Computing. R Foundation for Statistical Computing, Vienna, Austria. URL: https://www.R-project.org/</li>",
+        "<li>Wickham H. (2016) ggplot2: Elegant Graphics for Data Analysis. Springer-Verlag New York. ISBN: 978-3-319-24277-4</li>",
+        asBool(params.dimsum) ? "<li>Barrett T, Dowle M, Srinivasan A, et al. data.table: Extension of data.frame. R package. URL: https://CRAN.R-project.org/package=data.table</li>" : "",
+        signatures ? "<li>Alexandrov LB, Kim J, Haradhvala NJ, et al. (2020) The repertoire of mutational signatures in human cancer. Nature, 578(7793), 94-101. doi: 10.1038/s41586-020-1943-3</li>" : "",
+        signatures ? "<li>Guo Q, Lakatos E, Bakir IA, Curtius K, Graham TA, Mustonen V. (2022) The mutational signatures of formalin fixation on the human genome. Nature Communications, 13, 4487. doi: 10.1038/s41467-022-32041-5</li>" : "",
+        signatures ? "<li>Bergstrom EN, Huang MN, Mahto U, et al. (2019) SigProfilerMatrixGenerator: a tool for visualizing and exploring patterns of small mutational events. BMC Genomics, 20, 685. doi: 10.1186/s12864-019-6041-2</li>" : "",
+        "<li>Harris CR, Millman KJ, van der Walt SJ, et al. (2020) Array programming with NumPy. Nature, 585(7825), 357-362. doi: 10.1038/s41586-020-2649-2</li>",
+        "<li>McKinney W. (2010) Data structures for statistical computing in Python. Proceedings of the 9th Python in Science Conference, 56-61. doi: 10.25080/Majora-92bf1922-00a</li>",
         asBool(params.dimsum) ? "<li>Faure AJ, Schmiedel JM, Baeza-Centurion P, Lehner B. (2020) DiMSum: an error model and pipeline for analyzing deep mutational scanning data and diagnosing common experimental pathologies. Genome Biology, 21(1), 207. doi: 10.1186/s13059-020-02091-3</li>" : "",
-        asBool(params.mutscan) ? "<li>Soneson C, Bendel AM, Diss G, Stadler MB. (2023) mutscan - a flexible R package for efficient end-to-end analysis of multiplexed assays of variant effect data. Genome Biology, 24(1), 132. doi: 10.1186/s13059-023-02967-0</li>" : "",
         asBool(params.mutscan) ? "<li>Robinson MD, McCarthy DJ, Smyth GK. (2010) edgeR: a Bioconductor package for differential expression analysis of digital gene expression data. Bioinformatics, 26(1), 139-140. doi: 10.1093/bioinformatics/btp616</li>" : "",
         asBool(params.mutscan) ? "<li>Ritchie ME, Phipson B, Wu D, et al. (2015) limma powers differential expression analyses for RNA-sequencing and microarray studies. Nucleic Acids Research, 43(7), e47. doi: 10.1093/nar/gkv007</li>" : "",
+        asBool(params.mutscan) ? "<li>Soneson C, Bendel AM, Diss G, Stadler MB. (2023) mutscan - a flexible R package for efficient end-to-end analysis of multiplexed assays of variant effect data. Genome Biology, 24(1), 132. doi: 10.1186/s13059-023-02967-0</li>" : "",
         params.pdb ? "<li>Rego N, Koes D. (2015) 3Dmol.js: molecular visualization with WebGL. Bioinformatics, 31(8), 1322-1324. doi: 10.1093/bioinformatics/btu829</li>" : "",
-        "<li>Ewels, P., Magnusson, M., Lundin, S., & Kaller, M. (2016). MultiQC: summarize analysis results for multiple tools and samples in a single report. Bioinformatics, 32(19), 3047-3048. doi: 10.1093/bioinformatics/btw354</li>"
+        "<li>Ewels, P., Magnusson, M., Lundin, S., & Kaller, M. (2016). MultiQC: summarize analysis results for multiple tools and samples in a single report. Bioinformatics, 32(19), 3047-3048. doi: 10.1093/bioinformatics/btw354</li>",
+        "<li>Lannelongue L, Grealey J, Inouye M. (2021) Green Algorithms: quantifying the carbon footprint of computation. Advanced Science, 8(12), 2100707. doi: 10.1002/advs.202100707</li>"
     ]
 
     return references.findAll { entry -> entry != "" }.join(' ').trim()

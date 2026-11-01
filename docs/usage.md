@@ -8,7 +8,7 @@
 
 **nf-core/deepmutscan** is a workflow for the analysis of deep mutational scanning (DMS) data. It takes short-read next-generation DNA sequencing data of a site-saturation mutagenesis library – typically before (`input`) and after (`output`) a variant selection experiment – and turns them into quality-controlled, error-corrected variant frequencies and, optionally, relative variant fitness estimates.
 
-The pipeline was mainly designed for shotgun sequencing of long open reading frames (ORFs), where the mutated gene is randomly fragmented before sequencing and where resulting variant count signals are sparse, but it processes amplicon (tile) sequencing data in the same way.
+The pipeline was mainly designed for shotgun sequencing of long open reading frames (ORFs), where the mutated gene is randomly fragmented before sequencing and where resulting variant count signals are sparse, but it also processes tiled amplicon libraries (see `--sequencing tiled` below).
 
 This page explains how to prepare the inputs, how to run the pipeline, and what each processing step does and why. It is intended both for new DMS users and for developers who want to understand the exact design choices.
 
@@ -28,13 +28,13 @@ ORF1,output,1,/reads/output1_R1.fastq.gz,/reads/output1_R2.fastq.gz
 ORF1,output,2,/reads/output2_R1.fastq.gz,/reads/output2_R2.fastq.gz
 ```
 
-| Column      | Description                                                                                                                                                                                                              |
-| ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `sample`    | Name of the biological sample or experiment (e.g. the gene or condition). Must not contain spaces or `/`. As of v1.0.0, all rows of a samplesheet must have the same `sample`; analyse several samples in separate runs. |
-| `type`      | Role of the library: `input` (before selection), `output` (after selection) or `wildtype` (deep sequencing of the unmutated template, used by `--error_correction wildtype`).                                            |
-| `replicate` | Replicate number (positive integer). For fitness estimation, `input` and `output` libraries are paired by replicate number, so both need the same replicate numbers (e.g. 1, 2, 3).                                      |
-| `file1`     | Full path to the FASTQ file for read 1, with extension `.fastq.gz`, `.fq.gz`, `.fastq` or `.fq`.                                                                                                                         |
-| `file2`     | Full path to the FASTQ file for read 2, with extension `.fastq.gz`, `.fq.gz`, `.fastq` or `.fq`. As of v1.0.0, paired-end reads are required.                                                                            |
+| Column      | Description                                                                                                                                                                                                |
+| ----------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `sample`    | Name of the biological sample or experiment (e.g. the gene or condition). Must not contain spaces or `/`. All rows of a samplesheet must have the same `sample`; analyse several samples in separate runs. |
+| `type`      | Role of the library: `input` (before selection), `output` (after selection) or `wildtype` (deep sequencing of the unmutated template, used by `--error_correction wildtype`).                              |
+| `replicate` | Replicate number (positive integer). For fitness estimation, `input` and `output` libraries are paired by replicate number, so both need the same replicate numbers (e.g. 1, 2, 3).                        |
+| `file1`     | Full path to the FASTQ file for read 1, with extension `.fastq.gz`, `.fq.gz`, `.fastq` or `.fq`.                                                                                                           |
+| `file2`     | Full path to the FASTQ file for read 2, with extension `.fastq.gz`, `.fq.gz`, `.fastq` or `.fq`. Paired-end reads are required.                                                                            |
 
 Each combination of `sample`, `type` and `replicate` may appear only once. Each library gets an internal identifier `<sample>_<type>_<replicate>_pe`, which is used to name its output files and folders.
 
@@ -49,7 +49,7 @@ Mates must be in the same order in `file1` and `file2`, because vsearch pairs re
 
 ## Reference and reading frame
 
-As of v1.0.0, all libraries in one run of `nf-core/deepmutscan` must stem from the same gene. Provide its wildtype sequence as a FASTA file via `--fasta`. We recommend that the reference contains N- and C-terminal flanking sequences of approximately one read length (e.g. from surrounding vector regions amplified during the sequencing library preparation), which helps to align reads more uniformly at the ends of the ORF. Lower-case (soft-masked) bases are allowed: the pipeline converts the reference to upper case before any step reads it.
+All libraries in one run of `nf-core/deepmutscan` must stem from the same gene. Provide its wildtype sequence as a FASTA file via `--fasta`. We recommend that the reference contains N- and C-terminal flanking sequences of approximately one read length (e.g. from surrounding vector regions amplified during the sequencing library preparation), which helps to align reads more uniformly at the ends of the ORF. Lower-case (soft-masked) bases are allowed: the pipeline converts the reference to upper case before any step reads it.
 
 Use `--reading_frame` to give the position of the mutagenised ORF within that sequence, as 1-based, inclusive nucleotide coordinates in the format `start-stop`: `start` is the first nucleotide of the first codon and `stop` the last nucleotide of the last codon to be analysed, so the length of the range must be divisible by three. For example, `--reading_frame 151-450` analyses exactly 100 codons of the reference FASTA.
 
@@ -128,7 +128,7 @@ You can also generate such `YAML`/`JSON` files via [nf-core/launch](https://nf-c
 
 ## Pipeline steps in detail
 
-### 1. Read merging
+### 1. Raw data QC and read merging
 
 All paired-end raw reads are first quality-checked: [**dms_data_lint**](https://github.com/MaximilianStammnitz/dms-data-lint) confirms that both files of every library are complete and consistent, and [**Falco**](https://github.com/smithlabcode/falco) writes the FastQC report of every file (FastQC's analyses, reimplemented in C++ at a fraction of its time and memory), in one task per library.
 
@@ -223,7 +223,7 @@ Two established statistical frameworks can be run on the same merged counts:
 
 ### Interactive variant effect inspection tool (`--pdb`)
 
-When `--fitness` is set and a wildtype 3D structure is supplied via `--pdb <structure.pdb>` (an experimental structure, an AlphaFold DB model, or any PDB file matching the wildtype ORF), the pipeline additionally builds a portable, interactive HTML tool. It projects per-residue fitness, coverage, counts, counts per coverage and – when error correction is on – the positional error bias onto the structure; clicking a residue shows the effect of each substitution. Structure prediction is not part of the v1.0.0 release, so a user-specified structure file is required to enable the tool.
+When `--fitness` is set and a wildtype 3D structure is supplied via `--pdb <structure.pdb>` (an experimental structure, an AlphaFold DB model, or any PDB file matching the wildtype ORF), the pipeline additionally builds a portable, interactive HTML tool. It projects per-residue fitness, coverage, counts, counts per coverage and – when error correction is on – the positional error bias onto the structure; clicking a residue shows the effect of each substitution. The pipeline does not predict structures, so a user-specified structure file is required to enable the tool.
 
 ### 9. Reporting
 
@@ -308,6 +308,28 @@ Specify the path to a specific config file (this is a core Nextflow command). Se
 Whilst the default requirements set within the pipeline will hopefully work for most people and with most input data, you may find that you want to customise the compute resources that the pipeline requests. Each step in the pipeline has a default set of requirements for number of CPUs, memory and time. For most of the pipeline steps, if the job exits with any of the error codes specified [here](https://github.com/nf-core/rnaseq/blob/4c27ef5610c87db00c3c5a3eed10b1d161abf575/conf/base.config#L18) it will automatically be resubmitted with higher resources request (2 x original, then 3 x original). If it still fails after the third attempt then the pipeline execution is stopped.
 
 To change the resource requests, please see the [max resources](https://nf-co.re/docs/running/configuration/nextflow-for-your-system#set-max-resources) and [customise process resources](https://nf-co.re/docs/running/configuration/nextflow-for-your-system#customize-process-resources) section of the nf-core website.
+
+In nf-core/deepmutscan a failed task is retried once, with twice the CPUs, memory and time of its first attempt, for the exit codes in `conf/base.config` (among them 137, out of memory, and 140, out of time). The defaults come from full-size runs of two samples of seven sequencing libraries each (0.56 and 0.71 billion read pairs), with every task's peak memory at most a third of its request:
+
+| step                                                                    | label            | CPUs, memory, time | measured                                                                                                                                                                   |
+| ----------------------------------------------------------------------- | ---------------- | ------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `MERGE_ALIGN_COUNT` (merging, alignment, counting)                      | `process_medium` | 4, 4 GB, 2 h       | per library: 8.3 CPU s per million read pairs (5 min for 106 million), 3.2 CPUs, 1.2 GB                                                                                    |
+| `RAW_DATA_QC` (dms_data_lint, Falco)                                    | `process_low`    | 2, 2 GB, 2 h       | per library, measured with fq lint: 4.5 CPU s per million read pairs (7 min for 106 million), 1.2 CPUs, 0.65 GB; dms_data_lint needs about a quarter of fq lint's CPU time |
+| `MULTIQC`, `RUN_DIMSUM`, `RUN_MUTSCAN`                                  | `process_single` | 1, 4 GB, 2 h       | per run: up to 1 min and 0.95 GB                                                                                                                                           |
+| `PREPARE_REFERENCE`                                                     | `process_single` | 1, 1 GB, 30 min    | per run: under a second                                                                                                                                                    |
+| all other steps (counts processing, error correction, fitness, reports) | `process_single` | 1, 2 GB, 1 h       | per task: under 25 s and 0.4 GB                                                                                                                                            |
+
+Only the first two depend on the size of a library: their time grows with the number of read pairs and their memory hardly at all. For libraries of more than about a billion read pairs, give them more time in a config passed with `-c`:
+
+```groovy
+process {
+    withName: 'MERGE_ALIGN_COUNT|RAW_DATA_QC' {
+        time = { 8.h * task.attempt }
+    }
+}
+```
+
+The carbon-footprint report (`pipeline_info/co2footprint_*`) counts the memory requested, not the memory used, so oversized requests show up there as energy. Set `--co2_location` to your compute site's grid zone (for example `ES` for Spain); without it the plugin uses a global average carbon intensity.
 
 ### Custom Containers
 
