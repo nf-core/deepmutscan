@@ -44,7 +44,7 @@ workflow DEEPMUTSCAN {
 
     main:
 
-    // `--false_doubles_codon_window` became `--max_FDdist` before the first release: it is the upper
+    // `--false_doubles_codon_window` (v1.0.0) became `--max_FDdist` in v1.1.0: it is the upper
     // bound of the same anchor-distance range that `--min_FDdist` bounds from below. Fail with a clear
     // message rather than silently ignoring the old name.
     if (params.containsKey('false_doubles_codon_window')) {
