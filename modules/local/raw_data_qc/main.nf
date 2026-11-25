@@ -15,8 +15,10 @@ process RAW_DATA_QC {
     tuple val(meta), path("*_fastqc_data.txt")                     , emit: data, optional: true
     tuple val(meta), path("*_falco_report.html")                   , emit: html, optional: true
     tuple val(meta), path("*_falco_summary.txt")                   , emit: summary, optional: true
+    tuple val(meta), path("*.max_base_qual.tsv")                   , emit: max_base_qual, optional: true
     tuple val("${task.process}"), val('fq'), eval("fq lint --version | sed 's/fq-lint //; s/ .*//'"), emit: versions_fq, topic: versions
     tuple val("${task.process}"), val('falco'), eval("falco --version 2>&1 | head -n1 | sed 's/^[^0-9]*//'"), emit: versions_falco, topic: versions
+    tuple val("${task.process}"), val('gawk'), eval("gawk --version | sed '1!d; s/.*Awk //; s/,.*//'"), emit: versions_gawk, topic: versions
 
     when:
     task.ext.when == null || task.ext.when
@@ -72,6 +74,20 @@ process RAW_DATA_QC {
     fi
     printf '%b\\n' "\$result" > ${prefix}.fastq_check.tsv
 
+    # The highest base quality (Phred+33) of each file among its first 10,000 reads, for the workflow's
+    # warning when it is below --base_qual: outside the overlap of the two mates, a merged read keeps
+    # the instrument's qualities, so on an instrument whose scores stop below --base_qual (Illumina's
+    # binned scores: Q37 on a NovaSeq 6000) none of those bases is counted. Binned scores reach their
+    # top within the first reads; the scan takes well under a second.
+    if [ "\$status" -eq 0 ]; then
+        for fastq in ${r1} ${r2}; do
+            { gzip -cdf "\$fastq" || true; } | gawk 'BEGIN { for (i = 33; i <= 126; i++) chr[i] = sprintf("%c", i); m = 33 }
+                NR % 4 == 0 { for (c = 126; c > m; c--) if (index(\$0, chr[c])) { m = c; break } }
+                NR >= 40000 { exit }
+                END { print m - 33 }'
+        done | paste -s - > ${prefix}.max_base_qual.tsv
+    fi
+
     # Falco (de Sena Brandine & Smith 2019) computes FastQC's modules and writes FastQC's
     # fastqc_data.txt, which MultiQC reads as it reads FastQC's (its section is named Falco), at a
     # fraction of FastQC's cost: 1.4 instead of 14.5 CPU s per 1.2 M reads, 14 MB instead of 0.6 GB.
@@ -107,6 +123,7 @@ process RAW_DATA_QC {
     def prefix = task.ext.prefix ?: "${meta.id}"
     """
     printf 'PASS\\tstub\\n' > ${prefix}.fastq_check.tsv
+    printf '41\\t41\\n' > ${prefix}.max_base_qual.tsv
     for mate in 1 2; do
         touch ${prefix}_\${mate}_fastqc_data.txt ${prefix}_\${mate}_falco_report.html ${prefix}_\${mate}_falco_summary.txt
     done

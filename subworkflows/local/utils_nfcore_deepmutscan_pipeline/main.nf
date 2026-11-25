@@ -432,6 +432,33 @@ def checkFastqReports(rows) {
 }
 
 //
+// Warn about libraries whose highest base quality (of each FASTQ file's first 10,000 reads, from
+// RAW_DATA_QC) is below --base_qual. vsearch raises the qualities of bases that both mates read, but a
+// base outside the mates' overlap keeps the instrument's quality: with scores that stop below
+// --base_qual (Illumina's binned scores reach Q37 on a NovaSeq 6000), no variant there is counted and
+// those positions have no coverage. The run goes on: if the mates overlap over the whole reading
+// frame, nothing is lost.
+//
+def warnLowBaseQuality(rows, base_qual) {
+    def low = rows.collect { meta, tsv ->
+        def q = tsv.text.trim().tokenize('\t').collect { x -> x as int }
+        [id: meta.id, q1: q[0], q2: q[1]]
+    }.findAll { r -> r.q1 < base_qual || r.q2 < base_qual }.sort { r -> r.id }
+    if (low) {
+        def floor = low.collect { r -> Math.min(r.q1, r.q2) }.min()
+        log.warn(
+            "[Base quality] ${low.size()} of ${rows.size()} libraries have no base quality as high as --base_qual ${base_qual} " +
+            "(highest in the first 10,000 reads of file1 / file2):\n" +
+            low.collect { r -> "  - ${r.id}: Q${r.q1} / Q${r.q2}" }.join('\n') +
+            "\n  Merged reads keep the instrument's qualities outside the overlap of the two mates, so variants there are not counted " +
+            "and those positions have no coverage. Unless the mates overlap over the whole reading frame, consider --base_qual ${floor} " +
+            "(see the usage docs, Variant counting)."
+        )
+    }
+    return rows
+}
+
+//
 // Generate methods description for MultiQC
 //
 def toolCitationText() {

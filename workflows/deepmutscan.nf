@@ -26,6 +26,7 @@ include { methodsDescriptionText } from '../subworkflows/local/utils_nfcore_deep
 include { asBool                 } from '../subworkflows/local/utils_nfcore_deepmutscan_pipeline'
 include { asInt                  } from '../subworkflows/local/utils_nfcore_deepmutscan_pipeline'
 include { checkFastqReports      } from '../subworkflows/local/utils_nfcore_deepmutscan_pipeline'
+include { warnLowBaseQuality     } from '../subworkflows/local/utils_nfcore_deepmutscan_pipeline'
 
 /*
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -121,6 +122,12 @@ workflow DEEPMUTSCAN {
         .toList()
         .map { rows -> checkFastqReports(rows) }                              // stops the run on any FAIL
         .flatMap { rows -> rows.collect { meta, reads, _report -> [ meta, reads ] } }
+
+    // A warning (the run goes on) for libraries whose reads have no base quality as high as
+    // --base_qual: their bases outside the mates' overlap cannot be counted
+    RAW_DATA_QC.out.max_base_qual
+        .toList()
+        .map { rows -> warnLowBaseQuality(rows, params.base_qual as int) }
 
     ch_multiqc_files = ch_multiqc_files.mix(RAW_DATA_QC.out.data.flatMap { _meta, files -> files })
 

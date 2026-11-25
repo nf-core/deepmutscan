@@ -162,6 +162,8 @@ Two parameters tune the counter:
   that both mates agree on can exceed the instrument's own maximum, while bases outside the overlap keep their instrument quality.
   On quality-binned instrument data (NovaSeq bins at Q37 or below) the default of `40` therefore restricts counting to the
   overlapping, double-observed part of each merged read. Lower it (e.g. `--base_qual 30`) to count the full read length.
+  At the start of a run the pipeline warns (and goes on) for every library whose FASTQ files have no base quality as high as
+  `--base_qual` among their first 10,000 reads, with the highest quality it found.
 - `--min_flank` (default `2`): minimum distance (in nucleotides) of a mismatch or covered base from the read end. Set to `0` to disable.
 
 ### 5. Library annotation and filtering

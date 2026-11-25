@@ -6,3 +6,4 @@ channels:
 dependencies:
   - bioconda::falco=2.0.3
   - bioconda::fq=0.12.0
+  - conda-forge::gawk=5.3.1
