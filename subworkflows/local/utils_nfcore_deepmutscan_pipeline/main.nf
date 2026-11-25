@@ -315,7 +315,7 @@ def validateSamplesheet(metas) {
 //
 // Quick start-up checks of the input FASTQ files, before any process runs. Reads only the first
 // record of each file, so it takes a moment even for remote files. The complete files are checked
-// by RAW_DATA_QC (fq lint) at the start of the workflow. All problems are reported together.
+// by RAW_DATA_QC (dms_data_lint) at the start of the workflow. All problems are reported together.
 //
 def validateInputFiles(rows) {
     def problems = []
@@ -408,7 +408,7 @@ def firstFastqRecord(fastq) {
 }
 
 //
-// Results of RAW_DATA_QC (fq lint over each complete read pair): stop the run with one message
+// Results of RAW_DATA_QC (dms_data_lint over each complete read pair): stop the run with one message
 // listing every library that failed, otherwise log a short summary
 //
 def checkFastqReports(rows) {
@@ -417,7 +417,8 @@ def checkFastqReports(rows) {
         def fields = row[2].text.trim().tokenize('\t')
         [id: meta.id, status: fields[0], detail: fields.size() > 1 ? fields[1] : '']
     }
-    def failed = results.findAll { result -> result.status != 'PASS' }
+    // in library order, not in the order the tasks finished
+    def failed = results.findAll { result -> result.status != 'PASS' }.sort { result -> result.id }
     if (failed) {
         error(
             "[FASTQ check] ${failed.size()} of ${results.size()} libraries have faulty input FASTQ files:\n" +
@@ -465,7 +466,7 @@ def toolCitationText() {
     // Only the tools this run actually used, so the methods text matches the command line.
     def citations = [
         "Tools used in the workflow included:",
-        "fq (St. Jude Rust Labs),",
+        "dms_data_lint (after fq lint, St. Jude Rust Labs),",
         "Falco (de Sena Brandine and Smith 2019),",
         "BWA-MEM (Li 2013),",
         "SAMtools (Danecek et al. 2021),",
@@ -488,6 +489,7 @@ def toolCitationText() {
 
 def toolBibliographyText() {
     def references = [
+        "<li>Stammnitz MR. dms-data-lint: integrity and format checks of paired-end FASTQ files. URL: https://github.com/MaximilianStammnitz/dms-data-lint</li>",
         "<li>St. Jude Rust Labs. fq: FASTQ file manipulation and validation. URL: https://github.com/stjude-rust-labs/fq</li>",
         "<li>de Sena Brandine G, Smith AD. (2019) Falco: high-speed FastQC emulation for quality control of sequencing data. F1000Research, 8, 1874. doi: 10.12688/f1000research.21142.2</li>",
         "<li>Li H. (2013) Aligning sequence reads, clone sequences and assembly contigs with BWA-MEM. arXiv:1303.3997. doi: 10.48550/arXiv.1303.3997</li>",

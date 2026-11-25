@@ -43,7 +43,7 @@ For more details on the individual steps, please read the [usage documentation](
 
 ## Pipeline summary
 
-1. Raw data QC, one task per library: input FASTQ checks ([`fq lint`](https://github.com/stjude-rust-labs/fq)) and read quality reports ([`Falco`](https://github.com/smithlabcode/falco), FastQC's analyses in C++)
+1. Raw data QC, one task per library: input FASTQ checks ([`dms_data_lint`](https://github.com/MaximilianStammnitz/dms-data-lint), the checks of [`fq lint`](https://github.com/stjude-rust-labs/fq) in C) and read quality reports ([`Falco`](https://github.com/smithlabcode/falco), FastQC's analyses in C++)
 2. Merging of overlapping read pairs into consensus reads for base error reduction ([`vsearch --fastq_mergepairs`](https://github.com/torognes/vsearch))
 3. End-to-end alignment of the merged reads to the reference ORF ([`bwa-mem3`](https://github.com/fg-labs/bwa-mem3))
 4. Filtering of unmapped, secondary, supplementary and low mapping-quality alignments ([`samtools`](https://www.htslib.org/))

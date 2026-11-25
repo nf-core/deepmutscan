@@ -111,7 +111,7 @@ workflow DEEPMUTSCAN {
 
     //
     // MODULE: Raw data QC, one task per library: check that the input FASTQ files are complete and
-    // consistent (fq lint), and write the FastQC report of each file with Falco. Every later step
+    // consistent (dms_data_lint), and write the FastQC report of each file with Falco. Every later step
     // waits for all libraries to pass; otherwise the run stops with one message listing every
     // faulty library. Quick checks of the first record of each file already ran at start-up.
     //

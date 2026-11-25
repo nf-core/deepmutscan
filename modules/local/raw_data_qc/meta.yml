@@ -1,5 +1,5 @@
 name: "raw_data_qc"
-description: Raw data QC of one paired-end library in one step. fq lint checks that the two FASTQ files are complete and consistent (gzip integrity, FASTQ record format, equal read numbers, matching read names in the same order) and reports PASS or FAIL with a plain-language reason instead of failing the task; for files that pass, Falco writes the FastQC report of each mate (FastQC's fastqc_data.txt, read by MultiQC, plus an HTML report and a summary).
+description: Raw data QC of one paired-end library in one step. dms_data_lint (the checks of fq lint) checks that the two FASTQ files are complete and consistent (gzip integrity, FASTQ record format, equal read numbers, matching read names in the same order, no read name twice) and reports PASS or FAIL with a plain-language reason instead of failing the task; for files that pass, Falco writes the FastQC report of each mate (FastQC's fastqc_data.txt, read by MultiQC, plus an HTML report and a summary).
 keywords:
   - fastq
   - validation
@@ -9,13 +9,18 @@ keywords:
   - falco
   - paired-end
 tools:
-  - "fq":
-      description: "FASTQ manipulation and validation tool"
-      homepage: "https://github.com/stjude-rust-labs/fq"
-      documentation: "https://github.com/stjude-rust-labs/fq"
-      tool_dev_url: "https://github.com/stjude-rust-labs/fq"
+  - "dms_data_lint":
+      description: "Integrity and format checks of paired-end FASTQ files (the checks of fq lint, with ISA-L decompression)"
+      homepage: "https://github.com/MaximilianStammnitz/dms-data-lint"
+      documentation: "https://github.com/MaximilianStammnitz/dms-data-lint"
+      tool_dev_url: "https://github.com/MaximilianStammnitz/dms-data-lint"
       licence: ["MIT"]
       identifier: ""
+  - "isa-l":
+      description: "Intel's Intelligent Storage Acceleration Library, the gzip decompression of dms_data_lint"
+      homepage: "https://github.com/intel/isa-l"
+      documentation: "https://github.com/intel/isa-l"
+      licence: ["BSD-3-Clause"]
   - "falco":
       description: "A C++ drop-in replacement of FastQC to assess the quality of sequence read data"
       homepage: "https://github.com/smithlabcode/falco"
@@ -24,12 +29,6 @@ tools:
       doi: "10.12688/f1000research.21142.2"
       licence: ["GPL v3"]
       identifier: "biotools:falco"
-  - "gawk":
-      description: "GNU awk, here for the highest base quality of each FASTQ file's first reads"
-      homepage: "https://www.gnu.org/software/gawk/"
-      documentation: "https://www.gnu.org/software/gawk/manual/"
-      licence: ["GPL v3"]
-      identifier: ""
 
 input:
   - - meta:
@@ -57,7 +56,7 @@ output:
           description: Groovy Map containing sample information
       - "*_fastqc_data.txt":
           type: file
-          description: FastQC-format data of each mate (read by MultiQC); only for libraries that pass fq lint
+          description: FastQC-format data of each mate (read by MultiQC); only for libraries that pass dms_data_lint
           pattern: "*_fastqc_data.txt"
   - html:
       - meta:
@@ -81,16 +80,26 @@ output:
           description: Groovy Map containing sample information
       - "*.max_base_qual.tsv":
           type: file
-          description: The highest base quality (Phred) among the first 10,000 reads of file1 and of file2, tab-separated; written for libraries that pass fq lint
+          description: The highest base quality (Phred) among the first 10,000 reads of file1 and of file2, tab-separated; written by dms_data_lint for libraries that pass
           pattern: "*.max_base_qual.tsv"
-  - versions_fq:
+  - versions_dms_data_lint:
       - ${task.process}:
           type: string
           description: The name of the process
-      - fq:
+      - dms_data_lint:
           type: string
           description: The name of the tool
-      - "fq lint --version | sed 's/fq-lint //; s/ .*//'":
+      - "dms_data_lint --version | sed 's/^dms_data_lint //; s/ (.*//'":
+          type: eval
+          description: The expression to obtain the version of the tool
+  - versions_isal:
+      - ${task.process}:
+          type: string
+          description: The name of the process
+      - isa-l:
+          type: string
+          description: The name of the tool
+      - "dms_data_lint --version | sed 's/.*isa-l //; s/)//'":
           type: eval
           description: The expression to obtain the version of the tool
   - versions_falco:
@@ -101,16 +110,6 @@ output:
           type: string
           description: The name of the tool
       - "falco --version 2>&1 | head -n1 | sed 's/^[^0-9]*//'":
-          type: eval
-          description: The expression to obtain the version of the tool
-  - versions_gawk:
-      - ${task.process}:
-          type: string
-          description: The name of the process
-      - gawk:
-          type: string
-          description: The name of the tool
-      - "gawk --version | sed '1!d; s/.*Awk //; s/,.*//'":
           type: eval
           description: The expression to obtain the version of the tool
 
