@@ -468,6 +468,7 @@ def toolCitationText() {
         "Tools used in the workflow included:",
         "dms_data_lint (after fq lint, St. Jude Rust Labs),",
         "Falco (de Sena Brandine and Smith 2019),",
+        "ISA-L (Intel),",
         "BWA-MEM (Li 2013),",
         "SAMtools (Danecek et al. 2021),",
         "VSEARCH (Rognes et al. 2016),",
@@ -491,6 +492,7 @@ def toolBibliographyText() {
     def references = [
         "<li>Stammnitz MR. dms-data-lint: integrity and format checks of paired-end FASTQ files. URL: https://github.com/MaximilianStammnitz/dms-data-lint</li>",
         "<li>St. Jude Rust Labs. fq: FASTQ file manipulation and validation. URL: https://github.com/stjude-rust-labs/fq</li>",
+        "<li>Intel Corporation. ISA-L: Intelligent Storage Acceleration Library. URL: https://github.com/intel/isa-l</li>",
         "<li>de Sena Brandine G, Smith AD. (2019) Falco: high-speed FastQC emulation for quality control of sequencing data. F1000Research, 8, 1874. doi: 10.12688/f1000research.21142.2</li>",
         "<li>Li H. (2013) Aligning sequence reads, clone sequences and assembly contigs with BWA-MEM. arXiv:1303.3997. doi: 10.48550/arXiv.1303.3997</li>",
         "<li>Danecek P, Bonfield JK, Liddle J, et al. (2021) Twelve years of SAMtools and BCFtools. Gigascience, 10(2), giab008. doi: 10.1093/gigascience/giab008</li>",

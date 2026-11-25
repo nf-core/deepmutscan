@@ -9,6 +9,11 @@ keywords:
   - vsearch
   - samtools
 tools:
+  - "isa-l":
+      description: "Intel's Intelligent Storage Acceleration Library; its igzip decompresses the gzip-compressed reads for vsearch"
+      homepage: "https://github.com/intel/isa-l"
+      documentation: "https://github.com/intel/isa-l"
+      licence: ["BSD-3-Clause"]
   - "vsearch":
       description: "Versatile open-source tool for metagenomics"
       homepage: "https://github.com/torognes/vsearch"
@@ -117,6 +122,16 @@ output:
           type: file
           description: The constant flanks used for a tiled library (given, found or none) and whether each was added to the reference (tiled only)
           pattern: "*.tiled_flanks.tsv"
+  - versions_isal:
+      - ${task.process}:
+          type: string
+          description: The name of the process
+      - isa-l:
+          type: string
+          description: The name of the tool
+      - "igzip --version | sed 's/.* //'":
+          type: eval
+          description: The expression to obtain the version of the tool
   - versions_vsearch:
       - ${task.process}:
           type: string

@@ -22,6 +22,10 @@
 
   > St. Jude Rust Labs. fq: FASTQ file manipulation and validation [Online].
 
+- [ISA-L](https://github.com/intel/isa-l)
+
+  > Intel Corporation. Intelligent Storage Acceleration Library (ISA-L) [Online].
+
 - [Falco](https://doi.org/10.12688/f1000research.21142.2)
 
   > de Sena Brandine G, Smith AD. Falco: high-speed FastQC emulation for quality control of sequencing data. F1000Research. 2019;8:1874. doi: 10.12688/f1000research.21142.2.

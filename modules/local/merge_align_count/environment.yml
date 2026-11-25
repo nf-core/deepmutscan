@@ -9,3 +9,4 @@ dependencies:
   - bioconda::samtools=1.25
   - bioconda::vsearch=2.32.0
   - conda-forge::gawk=5.3.1
+  - conda-forge::isa-l=2.32.1
