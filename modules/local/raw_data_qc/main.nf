@@ -81,14 +81,10 @@ process RAW_DATA_QC {
 
     # Falco (de Sena Brandine & Smith 2019) computes FastQC's modules and writes FastQC's
     # fastqc_data.txt, which MultiQC reads as it reads FastQC's (its section is named Falco), at a
-    # fraction of FastQC's cost: 1.4 instead of 14.5 CPU s per 1.2 M reads, 14 MB instead of 0.6 GB.
+    # fraction of FastQC's cost: 1.4 instead of 14.5 CPU s per 1.2 M reads, 0.1 instead of 0.6 GB.
     # Only files that passed dms_data_lint are analysed. The two mates run side by side, one thread
     # each: with more threads per file, the per-tile section of fastqc_data.txt varies from run to run.
     # --groups (ext.args2) bins positions after the first 9 bp, as FastQC does by default.
-    #
-    # Falco 2.0.3 grades two modules against cutoffs in the wrong units (smithlabcode/falco#145, fix in #146):
-    # overrepresented sequences and adapter content can read PASS where FastQC's cutoffs give WARN or
-    # FAIL. The values themselves, and the plots, are right.
     if [ "\$status" -eq 0 ]; then
         mkdir falco_input
         ln -s ../${r1} falco_input/${prefix}_1${ext1}
@@ -100,8 +96,8 @@ process RAW_DATA_QC {
         wait \$falco_1
         wait \$falco_2
 
-        # Falco 2.0.3 writes its version line as "##Falco 2.0.3"; MultiQC expects a tab there to show
-        # the section as Falco, with its version
+        # Falco writes its version line as "##Falco 2.0.4"; MultiQC expects a tab there to show the
+        # section as Falco, with its version
         for mate in 1 2; do
             sed '1s/^##Falco /##Falco\t/' falco_output/${prefix}_\${mate}/fastqc_data.txt > ${prefix}_\${mate}_fastqc_data.txt
             mv falco_output/${prefix}_\${mate}/fastqc_report.html ${prefix}_\${mate}_falco_report.html
