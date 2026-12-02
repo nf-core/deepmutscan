@@ -4,8 +4,8 @@ process MERGE_ALIGN_COUNT {
 
     conda "${moduleDir}/environment.yml"
     container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/27/27427bda431adc41c9e70eebef7a52ee94cfcdac453b9d783b3b684b36b0115a/data'
-        : 'community.wave.seqera.io/library/bwa-mem3_dms-count_samtools_vsearch_gawk:63772d442a4ff48b'}"
+        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/01/01264e21f0ca098cbc5eeb32c35e76ded85ae0c3906bd31b5b560fc2c685a10f/data'
+        : 'community.wave.seqera.io/library/bwa-mem3_dms-count_samtools_vsearch_pruned:0775d758fe9e47dc'}"
 
     input:
     tuple val(meta), path(reads)

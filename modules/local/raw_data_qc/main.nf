@@ -4,8 +4,8 @@ process RAW_DATA_QC {
 
     conda "${moduleDir}/environment.yml"
     container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/7a/7aca4e9958243151b7f31fe9df0639e20bc73d97c3ae22aa06a44d23c135e6ea/data'
-        : 'community.wave.seqera.io/library/falco_fq:db74719b1b1ce638'}"
+        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/ff/ffcad9a7a34c79027c2eb76c32e8e2e76e4542672856eb04e1a55759547b39cb/data'
+        : 'community.wave.seqera.io/library/dms-data-lint_falco:51852aeb4974dcb8'}"
 
     input:
     tuple val(meta), path(reads, arity: '2')

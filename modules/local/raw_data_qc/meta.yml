@@ -118,24 +118,24 @@ authors:
 containers:
   docker:
     linux/amd64:
-      name: community.wave.seqera.io/library/falco_fq:db74719b1b1ce638
-      build_id: bd-db74719b1b1ce638_1
-      scan_id: sc-c12ac2cea3950b8f_1
+      name: community.wave.seqera.io/library/dms-data-lint_falco:51852aeb4974dcb8
+      build_id: bd-51852aeb4974dcb8_1
+      scan_id: sc-2d5fbfe24b60b59d_1
     linux/arm64:
-      name: community.wave.seqera.io/library/falco_fq:095c2d7303901ef6
-      build_id: bd-095c2d7303901ef6_1
-      scan_id: sc-8f56cd51264d2d20_1
+      name: community.wave.seqera.io/library/dms-data-lint_falco:979285b5c21ce3dd
+      build_id: bd-979285b5c21ce3dd_1
+      scan_id: sc-b785d3d2e0ea376a_1
   singularity:
     linux/arm64:
-      name: oras://community.wave.seqera.io/library/falco_fq:c70f5cd1675d28c0
-      build_id: bd-c70f5cd1675d28c0_1
-      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/2a/2a9a0431bee090e1836ce15c726b7032c0d57d3ed576523803d8f6b57ee89c78/data
+      name: oras://community.wave.seqera.io/library/dms-data-lint_falco:bf6c9b42f7928d05
+      build_id: bd-bf6c9b42f7928d05_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/4d/4d85ee4cbc7fc7987d71a2437747a589f6524bdb43461ab2539994e1959362ec/data
     linux/amd64:
-      name: oras://community.wave.seqera.io/library/falco_fq:16409f8bb892b75d
-      build_id: bd-16409f8bb892b75d_1
-      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/7a/7aca4e9958243151b7f31fe9df0639e20bc73d97c3ae22aa06a44d23c135e6ea/data
+      name: oras://community.wave.seqera.io/library/dms-data-lint_falco:a9a6e5e7833cb17f
+      build_id: bd-a9a6e5e7833cb17f_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/ff/ffcad9a7a34c79027c2eb76c32e8e2e76e4542672856eb04e1a55759547b39cb/data
   conda:
     linux/amd64:
-      lock_file: modules/local/raw_data_qc/.conda-lock/linux_amd64-bd-db74719b1b1ce638_1.txt
+      lock_file: modules/local/raw_data_qc/.conda-lock/linux_amd64-bd-51852aeb4974dcb8_1.txt
     linux/arm64:
-      lock_file: modules/local/raw_data_qc/.conda-lock/linux_arm64-bd-095c2d7303901ef6_1.txt
+      lock_file: modules/local/raw_data_qc/.conda-lock/linux_arm64-bd-979285b5c21ce3dd_1.txt

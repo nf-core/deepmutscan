@@ -188,25 +188,25 @@ authors:
   - "@MaximilianStammnitz"
 containers:
   docker:
-    linux/amd64:
-      name: community.wave.seqera.io/library/bwa-mem3_dms-count_samtools_vsearch_gawk:63772d442a4ff48b
-      build_id: bd-63772d442a4ff48b_1
-      scan_id: sc-e8ac2e2729cf8b66_1
     linux/arm64:
-      name: community.wave.seqera.io/library/bwa-mem3_dms-count_samtools_vsearch_gawk:546a028b96bfc4a8
-      build_id: bd-546a028b96bfc4a8_1
-      scan_id: sc-545ebe26c34b4f04_1
+      name: community.wave.seqera.io/library/bwa-mem3_dms-count_samtools_vsearch_pruned:7a72ba3e5c945a65
+      build_id: bd-7a72ba3e5c945a65_1
+      scan_id: sc-0fde48f6a348a69b_1
+    linux/amd64:
+      name: community.wave.seqera.io/library/bwa-mem3_dms-count_samtools_vsearch_pruned:0775d758fe9e47dc
+      build_id: bd-0775d758fe9e47dc_1
+      scan_id: sc-aaad6af9a1f3478c_1
   singularity:
-    linux/amd64:
-      name: oras://community.wave.seqera.io/library/bwa-mem3_dms-count_samtools_vsearch_gawk:9387fce5a233c0ec
-      build_id: bd-9387fce5a233c0ec_1
-      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/27/27427bda431adc41c9e70eebef7a52ee94cfcdac453b9d783b3b684b36b0115a/data
     linux/arm64:
-      name: oras://community.wave.seqera.io/library/bwa-mem3_dms-count_samtools_vsearch_gawk:31ceecb7bb98454d
-      build_id: bd-31ceecb7bb98454d_1
-      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/89/8921821cc5a2054568abbd1fecc43d0b302f09bbe5503926bfd038e720177c78/data
+      name: oras://community.wave.seqera.io/library/bwa-mem3_dms-count_samtools_vsearch_pruned:2ff58f77693a3da6
+      build_id: bd-2ff58f77693a3da6_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/91/91ed6517a5de7bc54c97434867548d5c60f43a866b68191dd70383fee8a476e3/data
+    linux/amd64:
+      name: oras://community.wave.seqera.io/library/bwa-mem3_dms-count_samtools_vsearch_pruned:54f651eff0579156
+      build_id: bd-54f651eff0579156_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/01/01264e21f0ca098cbc5eeb32c35e76ded85ae0c3906bd31b5b560fc2c685a10f/data
   conda:
     linux/amd64:
-      lock_file: modules/local/merge_align_count/.conda-lock/linux_amd64-bd-63772d442a4ff48b_1.txt
+      lock_file: modules/local/merge_align_count/.conda-lock/linux_amd64-bd-0775d758fe9e47dc_1.txt
     linux/arm64:
-      lock_file: modules/local/merge_align_count/.conda-lock/linux_arm64-bd-546a028b96bfc4a8_1.txt
+      lock_file: modules/local/merge_align_count/.conda-lock/linux_arm64-bd-7a72ba3e5c945a65_1.txt
