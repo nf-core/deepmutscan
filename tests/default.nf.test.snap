@@ -10,8 +10,9 @@
                 },
                 "MERGE_ALIGN_COUNT": {
                     "bwa-mem3": "0.17.0",
-                    "dms_count": "0.1.0",
+                    "dms_count": "0.2.0",
                     "htslib": 1.25,
+                    "isa-l": "2.32.1",
                     "samtools": 1.25,
                     "vsearch": "2.32.0"
                 },
@@ -20,8 +21,9 @@
                     "gawk": "5.3.1"
                 },
                 "RAW_DATA_QC": {
+                    "dms_data_lint": "0.1.0",
                     "falco": "2.0.3",
-                    "fq": "0.12.0"
+                    "isa-l": "2.32.1"
                 },
                 "VISUALIZATION_LIBRARY_QC": {
                     "r-base": "4.5.1",
@@ -194,18 +196,18 @@
                 "GID1A_output_1_pe.vsearch_mergepairs.log:md5,48324c59dc485dacd915b56f41df3c3f",
                 "GID1A_output_2_pe.vsearch_mergepairs.log:md5,524984565b8bf5b0d1b8621093586c9c",
                 "possible_mutations.csv:md5,9ce59fe91b726b1d88587a13fa899567",
-                "variantCounts_for_heatmaps.csv:md5,7e0bf33fee9e2aba2cf73aede3dc1cb8",
-                "variantCounts_for_heatmaps.csv:md5,1af55ca1b1c619b496641bf7d20b6ab3",
-                "variantCounts_for_heatmaps.csv:md5,b3331b3048b24c805b373734459aca1e",
-                "variantCounts_for_heatmaps.csv:md5,463166b39689f3ea6f76a6e8c0803774",
-                "GID1A_input_1_pe.variant_counts.tsv:md5,f43d6472967f1f7a727af46344794eee",
-                "variant_counts_columns.tsv:md5,c94801255a553ce5ff4a00d3170f6768",
-                "GID1A_input_2_pe.variant_counts.tsv:md5,fccd41b68a33e7d14541a8bebf1581ac",
-                "variant_counts_columns.tsv:md5,c94801255a553ce5ff4a00d3170f6768",
-                "GID1A_output_1_pe.variant_counts.tsv:md5,545b4540758b8e7b762bcebf1abf73cb",
-                "variant_counts_columns.tsv:md5,c94801255a553ce5ff4a00d3170f6768",
-                "GID1A_output_2_pe.variant_counts.tsv:md5,a37e1a3a9882a25dc6144c772bcf62fc",
-                "variant_counts_columns.tsv:md5,c94801255a553ce5ff4a00d3170f6768",
+                "variantCounts_for_heatmaps.csv:md5,f861b28e77c7c423c853a8fd1a666673",
+                "variantCounts_for_heatmaps.csv:md5,b417bb9e33352a09fe881bc861f69f8b",
+                "variantCounts_for_heatmaps.csv:md5,e50bb974389b857c7495f123061b954f",
+                "variantCounts_for_heatmaps.csv:md5,de5a1676af6047ea0c607df3d6cf0f9d",
+                "GID1A_input_1_pe.variant_counts.tsv:md5,c33b1955bc2ee6372ca711d4ae5b1bce",
+                "variant_counts_columns.tsv:md5,f46f6f940c4db037263984d27c10000d",
+                "GID1A_input_2_pe.variant_counts.tsv:md5,65f64c151196b0685fc8cd6020902c5f",
+                "variant_counts_columns.tsv:md5,f46f6f940c4db037263984d27c10000d",
+                "GID1A_output_1_pe.variant_counts.tsv:md5,07c0f0643a220ea7acd458eed4e98dea",
+                "variant_counts_columns.tsv:md5,f46f6f940c4db037263984d27c10000d",
+                "GID1A_output_2_pe.variant_counts.tsv:md5,0aefaa04054b3553394aeb18866cc8c2",
+                "variant_counts_columns.tsv:md5,f46f6f940c4db037263984d27c10000d",
                 "falco-status-check-heatmap.txt:md5,d5b9d662da1ab122df4200cab73cea84",
                 "falco_adapter_content_plot.txt:md5,db702ec55dec776470786db449dfdc2e",
                 "falco_overrepresented_sequences_plot.txt:md5,c24e3d0c49bbf7188753858a6c1e759b",
@@ -237,7 +239,7 @@
                 "GID1A_output_2_pe_2_fastqc_data.txt:md5,02329f5724d6c3a7089b3a6707e7edfa"
             ]
         ],
-        "timestamp": "2026-11-24T18:09:15.688611",
+        "timestamp": "2026-12-02T18:11:27.684186",
         "meta": {
             "nf-test": "0.9.4",
             "nextflow": "26.10.0"
@@ -269,8 +271,9 @@
                 },
                 "MERGE_ALIGN_COUNT": {
                     "bwa-mem3": "0.17.0",
-                    "dms_count": "0.1.0",
+                    "dms_count": "0.2.0",
                     "htslib": 1.25,
+                    "isa-l": "2.32.1",
                     "samtools": 1.25,
                     "vsearch": "2.32.0"
                 },
@@ -279,8 +282,9 @@
                     "gawk": "5.3.1"
                 },
                 "RAW_DATA_QC": {
+                    "dms_data_lint": "0.1.0",
                     "falco": "2.0.3",
-                    "fq": "0.12.0"
+                    "isa-l": "2.32.1"
                 },
                 "RUN_DIMSUM": {
                     "r-base": "4.5.1",
@@ -553,9 +557,9 @@
                 "variant_effect_inspection_tool/variant_effect_inspection_tool.html"
             ],
             [
-                "error_signatures.csv:md5,1d62d5d15b04303a4790135c53aff54d",
-                "error_signatures.json:md5,5a6fbe2172ea804b0e6db68a3fb4089d",
-                "error_spectra.csv:md5,830bee0b6425816b3658bd5a607276d5",
+                "error_signatures.csv:md5,9218fbca4ee60cfbaae14b296019e1c2",
+                "error_signatures.json:md5,28eec9904d0618cc1b587a4623f5c410",
+                "error_spectra.csv:md5,f9057a5870869df39704bf29e94603b6",
                 "fitness_doubles.txt:md5,68b329da9893e34099c7d8ad5cb9c940",
                 "fitness_singles.txt:md5,0bc864da014d266b7a1470982fa32fa1",
                 "fitness_singles_MaveDB.csv:md5,f98f6dd1db59217431cc9b018165b661",
@@ -576,47 +580,47 @@
                 "GID1A.uppercase.fasta.ann:md5,30c4a2204f9166d9594c790e0ca58793",
                 "GID1A.uppercase.fasta.bwt.2bit.64:md5,9dffdbe159c10d2c22af7cae3ab22ec3",
                 "GID1A.uppercase.fasta.pac:md5,104f743d81d39b2527b5ae52db26654c",
-                "fdm_kappa_profile.csv:md5,af8c2c6d21d846c1cf2d82c5cae33986",
+                "fdm_kappa_profile.csv:md5,21239dbaa73626b6fb28ce04d30a06bd",
                 "fdm_prior_fit.csv:md5,1f1126e88584359315e5acde929c0f34",
-                "fdm_rates.csv:md5,5783a26ce24387587a6d931685d36aad",
-                "fdm_rates_per_library.csv:md5,d65b946721cbbf73b61c60b0d2050d9c",
+                "fdm_rates.csv:md5,98bb47649c9908e48ea3965ac51f27f4",
+                "fdm_rates_per_library.csv:md5,e141fe7e71b828ad2c335477c5a29ec0",
                 "GID1A_input_1_pe.vsearch_mergepairs.log:md5,51c035ba4bcda5576d6e18c56b48a58d",
                 "GID1A_input_2_pe.vsearch_mergepairs.log:md5,0e46e95d1b785d0e960d4dbf3e708ab6",
                 "GID1A_output_1_pe.vsearch_mergepairs.log:md5,48324c59dc485dacd915b56f41df3c3f",
                 "GID1A_output_2_pe.vsearch_mergepairs.log:md5,524984565b8bf5b0d1b8621093586c9c",
                 "possible_mutations.csv:md5,9ce59fe91b726b1d88587a13fa899567",
-                "fdm_distance_profile.csv:md5,ca9044c277fcbbfe9569c30151c27912",
-                "fdm_evidence.csv:md5,b8c15cce35c59184a37588a5aa93ce7a",
-                "fdm_exposure_by_distance.csv:md5,0515ddcf3c88730284b8973d1f126df7",
-                "seq_error_rate.csv:md5,6ce1683af0c5c6a14133858c425d46dc",
-                "variantCounts_for_heatmaps.csv:md5,7e0bf33fee9e2aba2cf73aede3dc1cb8",
-                "variantCounts_for_heatmaps_error_corrected.csv:md5,7e0bf33fee9e2aba2cf73aede3dc1cb8",
-                "fdm_distance_profile.csv:md5,ed5be6b2fb5482ff03e0072620c1260b",
-                "fdm_evidence.csv:md5,319788f53adcac7ca98731ab08795f9a",
-                "fdm_exposure_by_distance.csv:md5,7c14ea327fc47b8120807e631719ed84",
-                "seq_error_rate.csv:md5,99b95b2bfe3f1bf87c9d42e180763869",
-                "variantCounts_for_heatmaps.csv:md5,1af55ca1b1c619b496641bf7d20b6ab3",
-                "variantCounts_for_heatmaps_error_corrected.csv:md5,1af55ca1b1c619b496641bf7d20b6ab3",
-                "fdm_distance_profile.csv:md5,1d090a38025eff71ff094575d94544bb",
-                "fdm_evidence.csv:md5,fefba39f324bda3abf0cc956d25d21ae",
-                "fdm_exposure_by_distance.csv:md5,0ba4a3cb70141b0c06de9de4c734878d",
-                "seq_error_rate.csv:md5,793fef4794cf0712b90e13c3734e0bbf",
-                "variantCounts_for_heatmaps.csv:md5,b3331b3048b24c805b373734459aca1e",
-                "variantCounts_for_heatmaps_error_corrected.csv:md5,b3331b3048b24c805b373734459aca1e",
-                "fdm_distance_profile.csv:md5,3ff9044943457704fec6b8411f0e0532",
-                "fdm_evidence.csv:md5,052c32be7c17e3ea6afa88924525acda",
-                "fdm_exposure_by_distance.csv:md5,807d32fa018c009cd6fdd7cdd7cf059e",
-                "seq_error_rate.csv:md5,88d97169c5d9e8f9dfa70f81878866ff",
-                "variantCounts_for_heatmaps.csv:md5,463166b39689f3ea6f76a6e8c0803774",
-                "variantCounts_for_heatmaps_error_corrected.csv:md5,463166b39689f3ea6f76a6e8c0803774",
-                "GID1A_input_1_pe.variant_counts.tsv:md5,f43d6472967f1f7a727af46344794eee",
-                "variant_counts_columns.tsv:md5,c94801255a553ce5ff4a00d3170f6768",
-                "GID1A_input_2_pe.variant_counts.tsv:md5,fccd41b68a33e7d14541a8bebf1581ac",
-                "variant_counts_columns.tsv:md5,c94801255a553ce5ff4a00d3170f6768",
-                "GID1A_output_1_pe.variant_counts.tsv:md5,545b4540758b8e7b762bcebf1abf73cb",
-                "variant_counts_columns.tsv:md5,c94801255a553ce5ff4a00d3170f6768",
-                "GID1A_output_2_pe.variant_counts.tsv:md5,a37e1a3a9882a25dc6144c772bcf62fc",
-                "variant_counts_columns.tsv:md5,c94801255a553ce5ff4a00d3170f6768",
+                "fdm_distance_profile.csv:md5,4cc08c2acae739c6c30b5b9f7f5025d5",
+                "fdm_evidence.csv:md5,d7815044bcd56b1b38ffd01be3efa55b",
+                "fdm_exposure_by_distance.csv:md5,72cde80a123523ec83d51b95c3ad0cc2",
+                "seq_error_rate.csv:md5,6782b49eae31f11a7a860f6913c90566",
+                "variantCounts_for_heatmaps.csv:md5,f861b28e77c7c423c853a8fd1a666673",
+                "variantCounts_for_heatmaps_error_corrected.csv:md5,f861b28e77c7c423c853a8fd1a666673",
+                "fdm_distance_profile.csv:md5,fd1ae1133992e18d5d255b4625639fa4",
+                "fdm_evidence.csv:md5,9fdeb2480caa9960e77f7142f3c64c8f",
+                "fdm_exposure_by_distance.csv:md5,47393c0a426969e0feaa12e6d907595c",
+                "seq_error_rate.csv:md5,14c613e2dc698ecd652c3e6f22f1870a",
+                "variantCounts_for_heatmaps.csv:md5,b417bb9e33352a09fe881bc861f69f8b",
+                "variantCounts_for_heatmaps_error_corrected.csv:md5,b417bb9e33352a09fe881bc861f69f8b",
+                "fdm_distance_profile.csv:md5,8ed55386b7e6005d663f426be55624c9",
+                "fdm_evidence.csv:md5,05c6f2d84e78c69d0a1b6dffe0b995e8",
+                "fdm_exposure_by_distance.csv:md5,12435580f4f2b49810100065bc66fa7d",
+                "seq_error_rate.csv:md5,cb6495fdaf1bc57cab4bdb3e7d074d7f",
+                "variantCounts_for_heatmaps.csv:md5,e50bb974389b857c7495f123061b954f",
+                "variantCounts_for_heatmaps_error_corrected.csv:md5,e50bb974389b857c7495f123061b954f",
+                "fdm_distance_profile.csv:md5,212623bd97fae6043907f9a68684bb98",
+                "fdm_evidence.csv:md5,14c3a6af387267e2de5c87d8478d7513",
+                "fdm_exposure_by_distance.csv:md5,182fa9e551e0bf7b11a6d533f75e271d",
+                "seq_error_rate.csv:md5,8d7c9df4c8dc4376431e49c42cf859c0",
+                "variantCounts_for_heatmaps.csv:md5,de5a1676af6047ea0c607df3d6cf0f9d",
+                "variantCounts_for_heatmaps_error_corrected.csv:md5,de5a1676af6047ea0c607df3d6cf0f9d",
+                "GID1A_input_1_pe.variant_counts.tsv:md5,c33b1955bc2ee6372ca711d4ae5b1bce",
+                "variant_counts_columns.tsv:md5,f46f6f940c4db037263984d27c10000d",
+                "GID1A_input_2_pe.variant_counts.tsv:md5,65f64c151196b0685fc8cd6020902c5f",
+                "variant_counts_columns.tsv:md5,f46f6f940c4db037263984d27c10000d",
+                "GID1A_output_1_pe.variant_counts.tsv:md5,07c0f0643a220ea7acd458eed4e98dea",
+                "variant_counts_columns.tsv:md5,f46f6f940c4db037263984d27c10000d",
+                "GID1A_output_2_pe.variant_counts.tsv:md5,0aefaa04054b3553394aeb18866cc8c2",
+                "variant_counts_columns.tsv:md5,f46f6f940c4db037263984d27c10000d",
                 "seqdepth_curve.csv:md5,a716cdcb30cf1604a29e3de674ac1178",
                 "seqdepth_curve.csv:md5,7425770d7d609e0b48aabacad2bfa222",
                 "seqdepth_curve.csv:md5,4dc8093615abe42e787ae5f13df7cad9",
@@ -656,7 +660,7 @@
                 "limma_rowCount": 792
             }
         ],
-        "timestamp": "2026-11-25T11:57:32.324845",
+        "timestamp": "2026-12-02T18:09:42.782486",
         "meta": {
             "nf-test": "0.9.4",
             "nextflow": "26.10.0"
@@ -686,8 +690,9 @@
                 },
                 "MERGE_ALIGN_COUNT": {
                     "bwa-mem3": "0.17.0",
-                    "dms_count": "0.1.0",
+                    "dms_count": "0.2.0",
                     "htslib": 1.25,
+                    "isa-l": "2.32.1",
                     "samtools": 1.25,
                     "vsearch": "2.32.0"
                 },
@@ -696,8 +701,9 @@
                     "gawk": "5.3.1"
                 },
                 "RAW_DATA_QC": {
+                    "dms_data_lint": "0.1.0",
                     "falco": "2.0.3",
-                    "fq": "0.12.0"
+                    "isa-l": "2.32.1"
                 },
                 "RUN_DIMSUM": {
                     "r-base": "0.0.0",
@@ -926,7 +932,7 @@
                 "variant_effect_inspection_tool/variant_effect_inspection_tool.html"
             ]
         ],
-        "timestamp": "2026-11-25T11:58:30.31321",
+        "timestamp": "2026-12-02T18:13:18.793591",
         "meta": {
             "nf-test": "0.9.4",
             "nextflow": "26.10.0"

@@ -315,7 +315,7 @@ def validateSamplesheet(metas) {
 //
 // Quick start-up checks of the input FASTQ files, before any process runs. Reads only the first
 // record of each file, so it takes a moment even for remote files. The complete files are checked
-// by RAW_DATA_QC (fq lint) at the start of the workflow. All problems are reported together.
+// by RAW_DATA_QC (dms_data_lint) at the start of the workflow. All problems are reported together.
 //
 def validateInputFiles(rows) {
     def problems = []
@@ -408,7 +408,7 @@ def firstFastqRecord(fastq) {
 }
 
 //
-// Results of RAW_DATA_QC (fq lint over each complete read pair): stop the run with one message
+// Results of RAW_DATA_QC (dms_data_lint over each complete read pair): stop the run with one message
 // listing every library that failed, otherwise log a short summary
 //
 def checkFastqReports(rows) {
@@ -417,7 +417,8 @@ def checkFastqReports(rows) {
         def fields = row[2].text.trim().tokenize('\t')
         [id: meta.id, status: fields[0], detail: fields.size() > 1 ? fields[1] : '']
     }
-    def failed = results.findAll { result -> result.status != 'PASS' }
+    // in library order, not in the order the tasks finished
+    def failed = results.findAll { result -> result.status != 'PASS' }.sort { result -> result.id }
     if (failed) {
         error(
             "[FASTQ check] ${failed.size()} of ${results.size()} libraries have faulty input FASTQ files:\n" +
@@ -432,14 +433,42 @@ def checkFastqReports(rows) {
 }
 
 //
+// Warn about libraries whose highest base quality (of each FASTQ file's first 10,000 reads, from
+// RAW_DATA_QC) is below --base_qual. vsearch raises the qualities of bases that both mates read, but a
+// base outside the mates' overlap keeps the instrument's quality: with scores that stop below
+// --base_qual (Illumina's binned scores reach Q37 on a NovaSeq 6000), no variant there is counted and
+// those positions have no coverage. The run goes on: if the mates overlap over the whole reading
+// frame, nothing is lost.
+//
+def warnLowBaseQuality(rows, base_qual) {
+    def low = rows.collect { meta, tsv ->
+        def q = tsv.text.trim().tokenize('\t').collect { x -> x as int }
+        [id: meta.id, q1: q[0], q2: q[1]]
+    }.findAll { r -> r.q1 < base_qual || r.q2 < base_qual }.sort { r -> r.id }
+    if (low) {
+        def floor = low.collect { r -> Math.min(r.q1, r.q2) }.min()
+        log.warn(
+            "[Base quality] ${low.size()} of ${rows.size()} libraries have no base quality as high as --base_qual ${base_qual} " +
+            "(highest in the first 10,000 reads of file1 / file2):\n" +
+            low.collect { r -> "  - ${r.id}: Q${r.q1} / Q${r.q2}" }.join('\n') +
+            "\n  Merged reads keep the instrument's qualities outside the overlap of the two mates, so variants there are not counted " +
+            "and those positions have no coverage. Unless the mates overlap over the whole reading frame, consider --base_qual ${floor} " +
+            "(see the usage docs, Variant counting)."
+        )
+    }
+    return rows
+}
+
+//
 // Generate methods description for MultiQC
 //
 def toolCitationText() {
     // Only the tools this run actually used, so the methods text matches the command line.
     def citations = [
         "Tools used in the workflow included:",
-        "fq (St. Jude Rust Labs),",
+        "dms_data_lint (after fq lint, St. Jude Rust Labs),",
         "Falco (de Sena Brandine and Smith 2019),",
+        "ISA-L (Intel),",
         "BWA-MEM (Li 2013),",
         "SAMtools (Danecek et al. 2021),",
         "VSEARCH (Rognes et al. 2016),",
@@ -461,7 +490,9 @@ def toolCitationText() {
 
 def toolBibliographyText() {
     def references = [
+        "<li>Stammnitz MR. dms-data-lint: integrity and format checks of paired-end FASTQ files. URL: https://github.com/MaximilianStammnitz/dms-data-lint</li>",
         "<li>St. Jude Rust Labs. fq: FASTQ file manipulation and validation. URL: https://github.com/stjude-rust-labs/fq</li>",
+        "<li>Intel Corporation. ISA-L: Intelligent Storage Acceleration Library. URL: https://github.com/intel/isa-l</li>",
         "<li>de Sena Brandine G, Smith AD. (2019) Falco: high-speed FastQC emulation for quality control of sequencing data. F1000Research, 8, 1874. doi: 10.12688/f1000research.21142.2</li>",
         "<li>Li H. (2013) Aligning sequence reads, clone sequences and assembly contigs with BWA-MEM. arXiv:1303.3997. doi: 10.48550/arXiv.1303.3997</li>",
         "<li>Danecek P, Bonfield JK, Liddle J, et al. (2021) Twelve years of SAMtools and BCFtools. Gigascience, 10(2), giab008. doi: 10.1093/gigascience/giab008</li>",

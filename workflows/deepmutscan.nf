@@ -26,6 +26,7 @@ include { methodsDescriptionText } from '../subworkflows/local/utils_nfcore_deep
 include { asBool                 } from '../subworkflows/local/utils_nfcore_deepmutscan_pipeline'
 include { asInt                  } from '../subworkflows/local/utils_nfcore_deepmutscan_pipeline'
 include { checkFastqReports      } from '../subworkflows/local/utils_nfcore_deepmutscan_pipeline'
+include { warnLowBaseQuality     } from '../subworkflows/local/utils_nfcore_deepmutscan_pipeline'
 
 /*
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -44,7 +45,7 @@ workflow DEEPMUTSCAN {
 
     main:
 
-    // `--false_doubles_codon_window` became `--max_FDdist` before the first release: it is the upper
+    // `--false_doubles_codon_window` (v1.0.0) became `--max_FDdist` in v1.1.0: it is the upper
     // bound of the same anchor-distance range that `--min_FDdist` bounds from below. Fail with a clear
     // message rather than silently ignoring the old name.
     if (params.containsKey('false_doubles_codon_window')) {
@@ -110,7 +111,7 @@ workflow DEEPMUTSCAN {
 
     //
     // MODULE: Raw data QC, one task per library: check that the input FASTQ files are complete and
-    // consistent (fq lint), and write the FastQC report of each file with Falco. Every later step
+    // consistent (dms_data_lint), and write the FastQC report of each file with Falco. Every later step
     // waits for all libraries to pass; otherwise the run stops with one message listing every
     // faulty library. Quick checks of the first record of each file already ran at start-up.
     //
@@ -121,6 +122,12 @@ workflow DEEPMUTSCAN {
         .toList()
         .map { rows -> checkFastqReports(rows) }                              // stops the run on any FAIL
         .flatMap { rows -> rows.collect { meta, reads, _report -> [ meta, reads ] } }
+
+    // A warning (the run goes on) for libraries whose reads have no base quality as high as
+    // --base_qual: their bases outside the mates' overlap cannot be counted
+    RAW_DATA_QC.out.max_base_qual
+        .toList()
+        .map { rows -> warnLowBaseQuality(rows, params.base_qual as int) }
 
     ch_multiqc_files = ch_multiqc_files.mix(RAW_DATA_QC.out.data.flatMap { _meta, files -> files })
 

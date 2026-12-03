@@ -91,7 +91,7 @@ The pipeline is built using [Nextflow](https://www.nextflow.io/) and processes d
     the variant counter reads (with `--sequencing tiled`, aligned to the reference with any added flanks). Alignments with an insertion, deletion or reference skip are kept in the
     BAM but ignored by the counter. Merging, alignment, filtering and counting run as one stream, and
     the counter does not need the alignments sorted, so without `--save_bam` no BAM is written at all.
-  - `variant_counts/<library>/<library>.variant_counts.tsv`: variant count table with one row per observed combination of nucleotide changes, its count, coverage and codon / amino acid annotation. No count threshold is applied here: `--min_counts` acts only on fitness estimation.
+  - `variant_counts/<library>/<library>.variant_counts.tsv`: variant count table with one row per observed combination of nucleotide changes, its count, its coverage (the number of reads that cover all of its changed bases) and codon / amino acid annotation. No count threshold is applied here: `--min_counts` acts only on fitness estimation.
   - `variant_counts/<library>/variant_counts_columns.tsv`: description of every column of the variant count table.
   - `processed_variant_counts/<library>/`:
     - `annotated_variantCounts.csv`: variant counts annotated with codon and amino acid changes and counts per coverage.

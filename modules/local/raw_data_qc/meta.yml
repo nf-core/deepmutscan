@@ -1,5 +1,5 @@
 name: "raw_data_qc"
-description: Raw data QC of one paired-end library in one step. fq lint checks that the two FASTQ files are complete and consistent (gzip integrity, FASTQ record format, equal read numbers, matching read names in the same order) and reports PASS or FAIL with a plain-language reason instead of failing the task; for files that pass, Falco writes the FastQC report of each mate (FastQC's fastqc_data.txt, read by MultiQC, plus an HTML report and a summary).
+description: Raw data QC of one paired-end library in one step. dms_data_lint (the checks of fq lint) checks that the two FASTQ files are complete and consistent (gzip integrity, FASTQ record format, equal read numbers, matching read names in the same order, no read name twice) and reports PASS or FAIL with a plain-language reason instead of failing the task; for files that pass, Falco writes the FastQC report of each mate (FastQC's fastqc_data.txt, read by MultiQC, plus an HTML report and a summary).
 keywords:
   - fastq
   - validation
@@ -9,13 +9,18 @@ keywords:
   - falco
   - paired-end
 tools:
-  - "fq":
-      description: "FASTQ manipulation and validation tool"
-      homepage: "https://github.com/stjude-rust-labs/fq"
-      documentation: "https://github.com/stjude-rust-labs/fq"
-      tool_dev_url: "https://github.com/stjude-rust-labs/fq"
+  - "dms_data_lint":
+      description: "Integrity and format checks of paired-end FASTQ files (the checks of fq lint, with ISA-L decompression)"
+      homepage: "https://github.com/MaximilianStammnitz/dms-data-lint"
+      documentation: "https://github.com/MaximilianStammnitz/dms-data-lint"
+      tool_dev_url: "https://github.com/MaximilianStammnitz/dms-data-lint"
       licence: ["MIT"]
       identifier: ""
+  - "isa-l":
+      description: "Intel's Intelligent Storage Acceleration Library, the gzip decompression of dms_data_lint"
+      homepage: "https://github.com/intel/isa-l"
+      documentation: "https://github.com/intel/isa-l"
+      licence: ["BSD-3-Clause"]
   - "falco":
       description: "A C++ drop-in replacement of FastQC to assess the quality of sequence read data"
       homepage: "https://github.com/smithlabcode/falco"
@@ -51,7 +56,7 @@ output:
           description: Groovy Map containing sample information
       - "*_fastqc_data.txt":
           type: file
-          description: FastQC-format data of each mate (read by MultiQC); only for libraries that pass fq lint
+          description: FastQC-format data of each mate (read by MultiQC); only for libraries that pass dms_data_lint
           pattern: "*_fastqc_data.txt"
   - html:
       - meta:
@@ -69,14 +74,32 @@ output:
           type: file
           description: PASS/WARN/FAIL of each FastQC module, per mate
           pattern: "*_falco_summary.txt"
-  - versions_fq:
+  - max_base_qual:
+      - meta:
+          type: map
+          description: Groovy Map containing sample information
+      - "*.max_base_qual.tsv":
+          type: file
+          description: The highest base quality (Phred) among the first 10,000 reads of file1 and of file2, tab-separated; written by dms_data_lint for libraries that pass
+          pattern: "*.max_base_qual.tsv"
+  - versions_dms_data_lint:
       - ${task.process}:
           type: string
           description: The name of the process
-      - fq:
+      - dms_data_lint:
           type: string
           description: The name of the tool
-      - "fq lint --version | sed 's/fq-lint //; s/ .*//'":
+      - "dms_data_lint --version | sed 's/^dms_data_lint //; s/ (.*//'":
+          type: eval
+          description: The expression to obtain the version of the tool
+  - versions_isal:
+      - ${task.process}:
+          type: string
+          description: The name of the process
+      - isa-l:
+          type: string
+          description: The name of the tool
+      - "dms_data_lint --version | sed 's/.*isa-l //; s/)//'":
           type: eval
           description: The expression to obtain the version of the tool
   - versions_falco:
@@ -95,24 +118,24 @@ authors:
 containers:
   docker:
     linux/amd64:
-      name: community.wave.seqera.io/library/falco_fq:db74719b1b1ce638
-      build_id: bd-db74719b1b1ce638_1
-      scan_id: sc-c12ac2cea3950b8f_1
+      name: community.wave.seqera.io/library/dms-data-lint_falco:51852aeb4974dcb8
+      build_id: bd-51852aeb4974dcb8_1
+      scan_id: sc-2d5fbfe24b60b59d_1
     linux/arm64:
-      name: community.wave.seqera.io/library/falco_fq:095c2d7303901ef6
-      build_id: bd-095c2d7303901ef6_1
-      scan_id: sc-8f56cd51264d2d20_1
+      name: community.wave.seqera.io/library/dms-data-lint_falco:979285b5c21ce3dd
+      build_id: bd-979285b5c21ce3dd_1
+      scan_id: sc-b785d3d2e0ea376a_1
   singularity:
     linux/arm64:
-      name: oras://community.wave.seqera.io/library/falco_fq:c70f5cd1675d28c0
-      build_id: bd-c70f5cd1675d28c0_1
-      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/2a/2a9a0431bee090e1836ce15c726b7032c0d57d3ed576523803d8f6b57ee89c78/data
+      name: oras://community.wave.seqera.io/library/dms-data-lint_falco:bf6c9b42f7928d05
+      build_id: bd-bf6c9b42f7928d05_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/4d/4d85ee4cbc7fc7987d71a2437747a589f6524bdb43461ab2539994e1959362ec/data
     linux/amd64:
-      name: oras://community.wave.seqera.io/library/falco_fq:16409f8bb892b75d
-      build_id: bd-16409f8bb892b75d_1
-      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/7a/7aca4e9958243151b7f31fe9df0639e20bc73d97c3ae22aa06a44d23c135e6ea/data
+      name: oras://community.wave.seqera.io/library/dms-data-lint_falco:a9a6e5e7833cb17f
+      build_id: bd-a9a6e5e7833cb17f_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/ff/ffcad9a7a34c79027c2eb76c32e8e2e76e4542672856eb04e1a55759547b39cb/data
   conda:
     linux/amd64:
-      lock_file: modules/local/raw_data_qc/.conda-lock/linux_amd64-bd-db74719b1b1ce638_1.txt
+      lock_file: modules/local/raw_data_qc/.conda-lock/linux_amd64-bd-51852aeb4974dcb8_1.txt
     linux/arm64:
-      lock_file: modules/local/raw_data_qc/.conda-lock/linux_arm64-bd-095c2d7303901ef6_1.txt
+      lock_file: modules/local/raw_data_qc/.conda-lock/linux_arm64-bd-979285b5c21ce3dd_1.txt

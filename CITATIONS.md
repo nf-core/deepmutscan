@@ -14,9 +14,17 @@
 
 ## Pipeline tools
 
-- [fq](https://github.com/stjude-rust-labs/fq)
+- [dms-data-lint](https://github.com/MaximilianStammnitz/dms-data-lint)
+
+  > Stammnitz MR. dms-data-lint: integrity and format checks of paired-end FASTQ files [Online].
+
+- [fq](https://github.com/stjude-rust-labs/fq) (the checks dms-data-lint implements)
 
   > St. Jude Rust Labs. fq: FASTQ file manipulation and validation [Online].
+
+- [ISA-L](https://github.com/intel/isa-l)
+
+  > Intel Corporation. Intelligent Storage Acceleration Library (ISA-L) [Online].
 
 - [Falco](https://doi.org/10.12688/f1000research.21142.2)
 

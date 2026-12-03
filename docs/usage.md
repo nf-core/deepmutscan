@@ -43,7 +43,7 @@ The samplesheet is checked when the pipeline starts, and the run stops with an e
 The FASTQ files themselves are checked in two steps, before any reads are processed. Problems are collected across all libraries and reported together, so that all faulty files can be replaced at once.
 
 1. **At start-up**, from the first read of each file: a file is empty, is named `.gz` but is not gzip-compressed, or is not in FASTQ format; `file1` and `file2` are the same file, start with the same read, or start with reads of different names; a file is used by more than one library.
-2. **As the first step of the workflow** ([**fq lint**](https://github.com/stjude-rust-labs/fq)), on the complete files: a compressed file is truncated or corrupted (e.g. by an interrupted download or copy), a FASTQ record is malformed, `file1` and `file2` have different numbers of reads, or the read names of `file1` and `file2` do not match record by record (mates not in the same order). All other steps wait until every library has passed.
+2. **As the first step of the workflow** ([**dms_data_lint**](https://github.com/MaximilianStammnitz/dms-data-lint), which runs the checks of [fq lint](https://github.com/stjude-rust-labs/fq)), on the complete files: a compressed file is truncated or corrupted (e.g. by an interrupted download or copy), a FASTQ record is malformed, `file1` and `file2` have different numbers of reads, the read names of `file1` and `file2` do not match record by record (mates not in the same order), or a read name occurs twice. All other steps wait until every library has passed.
 
 Mates must be in the same order in `file1` and `file2`, because vsearch pairs reads by position: out-of-order mates would not merge, or merge into chimeric reads that look like double mutants. If both files contain the same reads in a different order (for example, lanes concatenated in a different order), re-pair them before running the pipeline with [`seqkit pair`](https://github.com/shenwei356/seqkit) or BBTools [`repair.sh`](https://github.com/bbushnell/BBTools).
 
@@ -130,9 +130,9 @@ You can also generate such `YAML`/`JSON` files via [nf-core/launch](https://nf-c
 
 ### 1. Read merging
 
-All paired-end raw reads are first quality-checked: [**fq lint**](https://github.com/stjude-rust-labs/fq) confirms that both files of every library are complete and consistent, and [**Falco**](https://github.com/smithlabcode/falco) writes the FastQC report of every file (FastQC's analyses, reimplemented in C++ at a fraction of its time and memory), in one task per library.
+All paired-end raw reads are first quality-checked: [**dms_data_lint**](https://github.com/MaximilianStammnitz/dms-data-lint) confirms that both files of every library are complete and consistent, and [**Falco**](https://github.com/smithlabcode/falco) writes the FastQC report of every file (FastQC's analyses, reimplemented in C++ at a fraction of its time and memory), in one task per library.
 
-Even the highest-quality sequencing platforms do not have perfect base accuracy. To minimise the effect of base errors, which would otherwise be counted as false mutations, `nf-core/deepmutscan` uses the overlap of each read pair. As base errors on the forward and reverse read are largely independent, [**vsearch --fastq_mergepairs**](https://github.com/torognes/vsearch) converts each raw read pair into a single consensus read with adjusted base qualities. Read pairs that cannot be merged (overlap shorter than 10 bp) are discarded. The merging statistics of every library are saved in `intermediate_files/merged_reads/`.
+Even the highest-quality sequencing platforms do not have perfect base accuracy. To minimise the effect of base errors, which would otherwise be counted as false mutations, `nf-core/deepmutscan` uses the overlap of each read pair. As base errors on the forward and reverse read are largely independent, [**vsearch --fastq_mergepairs**](https://github.com/torognes/vsearch) converts each raw read pair into a single consensus read with adjusted base qualities (the files are decompressed for it by [ISA-L](https://github.com/intel/isa-l)'s `igzip`). Read pairs that cannot be merged (overlap shorter than 10 bp) are discarded. The merging statistics of every library are saved in `intermediate_files/merged_reads/`.
 
 ### 2. Alignment
 
@@ -153,7 +153,7 @@ Merging, alignment, filtering and variant counting run as one streamed, multi-th
 
 ### 4. Variant counting
 
-Merged reads are screened for base-level mismatches against the reference. `nf-core/deepmutscan` uses a single-pass counter written in C on [**htslib**](https://www.htslib.org) ([**dms_count**](https://github.com/MaximilianStammnitz/dms-count)) that counts all single, double, triple and higher-order nucleotide changes per read from the alignment's CIGAR and MD strings, together with the sequencing coverage of every position. It produces the same, byte-identical table as the Python counter of v1.0.0 in about 2% of its CPU time and 14 MB of memory. This replaces the GATK `AnalyzeSaturationMutagenesis` tool used in earlier versions; a description of every column is written next to each count table (`variant_counts_columns.tsv`).
+Merged reads are screened for base-level mismatches against the reference. `nf-core/deepmutscan` uses a single-pass counter written in C on [**htslib**](https://www.htslib.org) ([**dms_count**](https://github.com/MaximilianStammnitz/dms-count)) that counts all single, double, triple and higher-order nucleotide changes per read from the alignment's CIGAR and MD strings, together with the sequencing coverage of every position. The coverage of a variant is the number of reads that cover all of its changed bases at once, so for changes several codons apart it falls with their distance, as fewer reads span both. It runs in about 2% of the CPU time and 14 MB of memory of the Python counter of v1.0.0, which gave the same counts but the mean per-base coverage of a variant's changed bases. This replaces the GATK `AnalyzeSaturationMutagenesis` tool used in earlier versions; a description of every column is written next to each count table (`variant_counts_columns.tsv`).
 
 Two parameters tune the counter:
 
@@ -162,6 +162,8 @@ Two parameters tune the counter:
   that both mates agree on can exceed the instrument's own maximum, while bases outside the overlap keep their instrument quality.
   On quality-binned instrument data (NovaSeq bins at Q37 or below) the default of `40` therefore restricts counting to the
   overlapping, double-observed part of each merged read. Lower it (e.g. `--base_qual 30`) to count the full read length.
+  At the start of a run the pipeline warns (and goes on) for every library whose FASTQ files have no base quality as high as
+  `--base_qual` among their first 10,000 reads, with the highest quality it found.
 - `--min_flank` (default `2`): minimum distance (in nucleotides) of a mismatch or covered base from the read end. Set to `0` to disable.
 
 ### 5. Library annotation and filtering

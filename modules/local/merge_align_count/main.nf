@@ -4,8 +4,8 @@ process MERGE_ALIGN_COUNT {
 
     conda "${moduleDir}/environment.yml"
     container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/27/27427bda431adc41c9e70eebef7a52ee94cfcdac453b9d783b3b684b36b0115a/data'
-        : 'community.wave.seqera.io/library/bwa-mem3_dms-count_samtools_vsearch_gawk:63772d442a4ff48b'}"
+        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/01/01264e21f0ca098cbc5eeb32c35e76ded85ae0c3906bd31b5b560fc2c685a10f/data'
+        : 'community.wave.seqera.io/library/bwa-mem3_dms-count_samtools_vsearch_pruned:0775d758fe9e47dc'}"
 
     input:
     tuple val(meta), path(reads)
@@ -24,6 +24,7 @@ process MERGE_ALIGN_COUNT {
     tuple val(meta), path("*.vsearch_mergepairs.log")                   , emit: log
     tuple val(meta), path("*.sorted.bam"), path("*.sorted.bam.bai")     , emit: bam, optional: true
     tuple val(meta), path("*.tiled_flanks.tsv")                         , emit: tiled_flanks, optional: true
+    tuple val("${task.process}"), val('isa-l'), eval("igzip --version | sed 's/.* //'"), topic: versions, emit: versions_isal
     tuple val("${task.process}"), val('vsearch'), eval("vsearch --version 2>&1 | head -n1 | sed 's/vsearch v//; s/_.*//'"), topic: versions, emit: versions_vsearch
     tuple val("${task.process}"), val('bwa-mem3'), eval("bwa-mem3 version | sed -nE '1 s/^([0-9]+(\\.[0-9]+)+).*/\\1/p'"), topic: versions, emit: versions_bwamem3
     tuple val("${task.process}"), val('samtools'), eval("samtools version | sed '1!d;s/.* //'"), topic: versions, emit: versions_samtools
@@ -165,14 +166,39 @@ process MERGE_ALIGN_COUNT {
     # happens to carry. Counting from the stream gives the same table as counting from the sorted BAM
     # and saves the sort, the BAM (~2 GB per full-size library) and a task per library.
     #
+    # Decompression: ISA-L's igzip decompresses each gzip-compressed file into a named pipe, from
+    # which vsearch reads plain FASTQ. igzip needs a fifth of the CPU time of the zlib decompression
+    # vsearch would otherwise do in its reader (0.45 instead of 2.4 CPU s per 1.2 M reads) and
+    # writes the same bytes, so the merged reads and statistics are the same. Plain FASTQ files are
+    # read directly. RAW_DATA_QC has already checked both files completely; igzip's exit status is
+    # checked after the stream all the same.
+    #
     # Threads: vsearch and bwa-mem3 each get task.cpus and run concurrently, so the two compute stages
-    # share the task's CPUs; samtools view and dms_count need well under a CPU together. With a
+    # share the task's CPUs; igzip, samtools view and dms_count need about a CPU together. With a
     # single CPU the stream still works, but bwa-mem3 then reads and aligns in turns and the
     # stages run one after the other.
     ${tiled_start}
     ${bam_start}
-    vsearch --fastq_mergepairs ${reads[0]} \\
-        --reverse ${reads[1]} \\
+    IN1=${reads[0]}
+    IN2=${reads[1]}
+    IGZ1=''
+    IGZ2=''
+    if [[ "\$IN1" == *.gz ]]; then
+        mkfifo mate_1.fastq
+        igzip -dc "\$IN1" > mate_1.fastq &
+        IGZ1=\$!
+        IN1=mate_1.fastq
+    fi
+    if [[ "\$IN2" == *.gz ]]; then
+        mkfifo mate_2.fastq
+        igzip -dc "\$IN2" > mate_2.fastq &
+        IGZ2=\$!
+        IN2=mate_2.fastq
+    fi
+    # If the stream stops early, a decompressor must not stay blocked on its pipe
+    trap '[ -n "\$IGZ1\$IGZ2" ] && kill \$IGZ1 \$IGZ2 2> /dev/null || true' EXIT
+    vsearch --fastq_mergepairs \$IN1 \\
+        --reverse \$IN2 \\
         --fastqout - \\
         --threads $task.cpus \\
         --no_progress \\
@@ -193,6 +219,10 @@ process MERGE_ALIGN_COUNT {
             --columns variant_counts_columns.tsv \\
             --out ${prefix}.variant_counts.tsv \\
             $args4
+    if [ -n "\$IGZ1" ] && ! wait \$IGZ1; then echo "igzip could not decompress ${reads[0]}" >&2; exit 1; fi
+    if [ -n "\$IGZ2" ] && ! wait \$IGZ2; then echo "igzip could not decompress ${reads[1]}" >&2; exit 1; fi
+    IGZ1=''
+    IGZ2=''
     ${bam_wait}
     ${tiled_end}
     # vsearch's first log line reports the host's RAM and core count, so the file differs
