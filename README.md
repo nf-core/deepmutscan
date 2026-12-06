@@ -47,7 +47,7 @@ For more details on the individual steps, please read the [usage documentation](
 2. Merging of overlapping read pairs into consensus reads for base error reduction ([`vsearch --fastq_mergepairs`](https://github.com/torognes/vsearch))
 3. Alignment of the merged reads to the reference ORF ([`bwa-mem3`](https://github.com/fg-labs/bwa-mem3))
 4. Filtering of unmapped, secondary, supplementary and low mapping-quality alignments ([`samtools`](https://www.htslib.org/))
-5. Variant counting from the alignment stream, skipping indel-containing reads ([`dms-count`](https://github.com/MaximilianStammnitz/dms-count), a single-pass counter in C; steps 2-5 run as one stream per sample
+5. Variant counting from the alignment stream, skipping indel-containing reads ([`dms-count`](https://github.com/MaximilianStammnitz/dms-count), a single-pass counter in C); steps 2-5 run as one stream per library
 6. Annotation and filtering of variant counts against the programmed mutagenesis library
 7. Single-nucleotide variant sequencing-error correction via false double mutants ([`dms-fdmcorrect`](https://github.com/MaximilianStammnitz/dms-fdmcorrect)), or via wildtype sequencing
 8. DMS library quality control and visualisation
