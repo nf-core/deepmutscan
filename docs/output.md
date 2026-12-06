@@ -129,8 +129,10 @@ These files document every step from raw reads to variant frequencies.
 The error-correction report shows the single-nucleotide substitution error correlation across samples, raw versus corrected counts, the distribution of per-variant correction magnitudes, positional error bias along the ORF and a searchable per-variant table. Libraries can be selected and deselected in the report, for example to compare input and output libraries.
 
 ![Error rate reproducibility](images/seq_error1.png)
-![Raw vs. corrected count frequencies](images/seq_error2.png)
-![Per-sample error profile](images/seq_error3.png)
+![False vs. genuine double mutants](images/seq_error2.png)
+![Error mutational spectrum](images/seq_error3.png)
+![Error correction impact](images/seq_error4.png)
+![Per-sample error profile](images/seq_error5.png)
 
 ### Library QC
 
@@ -152,7 +154,6 @@ The error-correction report shows the single-nucleotide substitution error corre
 These plots help to judge the success of the mutagenesis (are all positions and amino acids represented?), the evenness of the fragmentation and sequencing coverage along the ORF, and whether a library was sequenced deeply enough.
 
 ![Counts per coverage heatmap](images/library_QC_counts_per_cov_heatmap.png)
-![Counts per coverage distribution](images/library_QC_logdiff_plot.png)
 ![Counts per coverage distribution by number of changed bases](images/library_QC_logdiff_varying_bases.png)
 ![Rolling coverage](images/library_QC_rolling_coverage.png)
 ![Rolling counts](images/library_QC_rolling_counts.png)
