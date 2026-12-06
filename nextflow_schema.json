@@ -56,7 +56,7 @@
                     "mimetype": "text/plain",
                     "pattern": "^\\S+\\.fn?a(sta)?(\\.gz)?$",
                     "description": "Path to a FASTA file with the wildtype reference sequence of the mutagenised gene (exactly one sequence).",
-                    "help_text": "The reference may include flanking sequence around the open reading frame (set with `--reading_frame`). A BWA index is built automatically and saved under `intermediate_files/bwa/`.",
+                    "help_text": "The reference may include flanking sequence around the open reading frame (set with `--reading_frame`). It is read in upper case, and its bwa-mem3 index is built once per run and saved under `intermediate_files/bwamem3/`.",
                     "fa_icon": "far fa-file-code"
                 },
                 "reading_frame": {

@@ -5,4 +5,4 @@ channels:
   - bioconda
 dependencies:
   - bioconda::dms-data-lint=0.1.0
-  - bioconda::falco=2.0.3
+  - bioconda::falco=2.0.4
