@@ -453,7 +453,10 @@ def warnLowBaseQuality(rows, base_qual) {
             low.collect { r -> "  - ${r.id}: Q${r.q1} / Q${r.q2}" }.join('\n') +
             "\n  Merged reads keep the instrument's qualities outside the overlap of the two mates, so variants there are not counted " +
             "and those positions have no coverage. Unless the mates overlap over the whole reading frame, consider --base_qual ${floor} " +
-            "(see the usage docs, Variant counting)."
+            "(see the usage docs, Variant counting)." +
+            (params.error_correction == 'false_doubles'
+                ? " A --base_qual above the instrument's highest quality also makes the false-double error rates too low."
+                : "")
         )
     }
     return rows
