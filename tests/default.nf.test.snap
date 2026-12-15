@@ -22,7 +22,7 @@
                 },
                 "RAW_DATA_QC": {
                     "dms_data_lint": "0.1.0",
-                    "falco": "2.0.3",
+                    "falco": "2.0.4",
                     "isa-l": "2.32.1"
                 },
                 "VISUALIZATION_LIBRARY_QC": {
@@ -208,7 +208,7 @@
                 "variant_counts_columns.tsv:md5,f46f6f940c4db037263984d27c10000d",
                 "GID1A_output_2_pe.variant_counts.tsv:md5,0aefaa04054b3553394aeb18866cc8c2",
                 "variant_counts_columns.tsv:md5,f46f6f940c4db037263984d27c10000d",
-                "falco-status-check-heatmap.txt:md5,d5b9d662da1ab122df4200cab73cea84",
+                "falco-status-check-heatmap.txt:md5,58a9580c11af4210b1af65753383e120",
                 "falco_adapter_content_plot.txt:md5,db702ec55dec776470786db449dfdc2e",
                 "falco_overrepresented_sequences_plot.txt:md5,c24e3d0c49bbf7188753858a6c1e759b",
                 "falco_per_base_n_content_plot.txt:md5,2123cc1655f3b51479c6573da8605230",
@@ -219,27 +219,27 @@
                 "falco_sequence_counts_plot.txt:md5,8b438078b7f3475b6ce659cc4b8dca11",
                 "falco_sequence_duplication_levels_plot.txt:md5,58810cc29fa34ed196a756a7c19a1315",
                 "multiqc_citations.txt:md5,4c806e63a283ec1b7e78cdae3a923d4f",
-                "multiqc_fastqc.txt:md5,09a67c9356748f1c26540fbe972504b2",
-                "multiqc_general_stats.txt:md5,4f86a98dcc1761a56803d9689978db29",
-                "GID1A_input_1_pe_1_falco_summary.txt:md5,f1a9a4b4c97547c7a7c2636b768a3c55",
-                "GID1A_input_1_pe_1_fastqc_data.txt:md5,7f08288004675041f76857235569b245",
-                "GID1A_input_1_pe_2_falco_summary.txt:md5,1d569f6a3e43bbd372a00e5ce17c06fa",
-                "GID1A_input_1_pe_2_fastqc_data.txt:md5,a4c647eaffe18f9f0dc704f6f87bcb27",
-                "GID1A_input_2_pe_1_falco_summary.txt:md5,cea232901a39992737f437daceeeb085",
-                "GID1A_input_2_pe_1_fastqc_data.txt:md5,e9cc3b31085dfeadb542b568eecc2e55",
-                "GID1A_input_2_pe_2_falco_summary.txt:md5,53dc43ab55437d38ae52899fbda0d454",
-                "GID1A_input_2_pe_2_fastqc_data.txt:md5,3d7f0ab56a9a7e1ab2f337b5505dee0d",
-                "GID1A_output_1_pe_1_falco_summary.txt:md5,04ce942cdf517655a88a668ea8214539",
-                "GID1A_output_1_pe_1_fastqc_data.txt:md5,c882a8bd638eaa227cbfddc310877a3f",
-                "GID1A_output_1_pe_2_falco_summary.txt:md5,27511b96ee261a80052228cf4c03b375",
-                "GID1A_output_1_pe_2_fastqc_data.txt:md5,328e4bce6002051b56b1aece56aa04bd",
-                "GID1A_output_2_pe_1_falco_summary.txt:md5,48e1575f8d4e566f501639920ddd125c",
-                "GID1A_output_2_pe_1_fastqc_data.txt:md5,27378f987572c07dfb794ae2453b0f96",
-                "GID1A_output_2_pe_2_falco_summary.txt:md5,e17eec04071e348e929dc5fe0007a367",
-                "GID1A_output_2_pe_2_fastqc_data.txt:md5,02329f5724d6c3a7089b3a6707e7edfa"
+                "multiqc_fastqc.txt:md5,9722ba20a808b49f32f47f710100abb0",
+                "multiqc_general_stats.txt:md5,fe325e06542895afb8c953b0ce41dcac",
+                "GID1A_input_1_pe_1_falco_summary.txt:md5,6e107d08d00095193be79eea4f01730e",
+                "GID1A_input_1_pe_1_fastqc_data.txt:md5,13af962b962067991e5293f26db7d4c5",
+                "GID1A_input_1_pe_2_falco_summary.txt:md5,a580f7072e1d266c9279cbf93da251e1",
+                "GID1A_input_1_pe_2_fastqc_data.txt:md5,6217d50e2efa1b4659061460827f789b",
+                "GID1A_input_2_pe_1_falco_summary.txt:md5,a24fe1e7d2d6edbb2b48a8b00f4ce558",
+                "GID1A_input_2_pe_1_fastqc_data.txt:md5,a11d5fbfc2d4a895e6f3290fa3646e94",
+                "GID1A_input_2_pe_2_falco_summary.txt:md5,e9ae9f1885587f05f1546430da1cf59a",
+                "GID1A_input_2_pe_2_fastqc_data.txt:md5,29d967834ccb2b22de3c13bd13996f1d",
+                "GID1A_output_1_pe_1_falco_summary.txt:md5,82c260737459853cc238a05afec8e433",
+                "GID1A_output_1_pe_1_fastqc_data.txt:md5,d6fd03c9d1244658537792a87ff04c59",
+                "GID1A_output_1_pe_2_falco_summary.txt:md5,e9e60ae5032607d07a44523af0c407f6",
+                "GID1A_output_1_pe_2_fastqc_data.txt:md5,a0dfe68043d31a1e81e84924f802e662",
+                "GID1A_output_2_pe_1_falco_summary.txt:md5,598a2b4037e9810e9c99a7993058847b",
+                "GID1A_output_2_pe_1_fastqc_data.txt:md5,260d25b7194325a34af27c4401c4d676",
+                "GID1A_output_2_pe_2_falco_summary.txt:md5,f4dd810adc2e305f326404a00f3aefab",
+                "GID1A_output_2_pe_2_fastqc_data.txt:md5,ba6df13181d8bc57cf9f0535a44cb632"
             ]
         ],
-        "timestamp": "2026-12-02T18:11:27.684186",
+        "timestamp": "2026-12-06T21:26:54.043386",
         "meta": {
             "nf-test": "0.9.4",
             "nextflow": "26.10.0"
@@ -283,7 +283,7 @@
                 },
                 "RAW_DATA_QC": {
                     "dms_data_lint": "0.1.0",
-                    "falco": "2.0.3",
+                    "falco": "2.0.4",
                     "isa-l": "2.32.1"
                 },
                 "RUN_DIMSUM": {
@@ -625,7 +625,7 @@
                 "seqdepth_curve.csv:md5,7425770d7d609e0b48aabacad2bfa222",
                 "seqdepth_curve.csv:md5,4dc8093615abe42e787ae5f13df7cad9",
                 "seqdepth_curve.csv:md5,e05238155fffc40812b36ac143f3bc76",
-                "falco-status-check-heatmap.txt:md5,d5b9d662da1ab122df4200cab73cea84",
+                "falco-status-check-heatmap.txt:md5,58a9580c11af4210b1af65753383e120",
                 "falco_adapter_content_plot.txt:md5,db702ec55dec776470786db449dfdc2e",
                 "falco_overrepresented_sequences_plot.txt:md5,c24e3d0c49bbf7188753858a6c1e759b",
                 "falco_per_base_n_content_plot.txt:md5,2123cc1655f3b51479c6573da8605230",
@@ -636,31 +636,31 @@
                 "falco_sequence_counts_plot.txt:md5,8b438078b7f3475b6ce659cc4b8dca11",
                 "falco_sequence_duplication_levels_plot.txt:md5,58810cc29fa34ed196a756a7c19a1315",
                 "multiqc_citations.txt:md5,4c806e63a283ec1b7e78cdae3a923d4f",
-                "multiqc_fastqc.txt:md5,09a67c9356748f1c26540fbe972504b2",
-                "multiqc_general_stats.txt:md5,4f86a98dcc1761a56803d9689978db29",
-                "GID1A_input_1_pe_1_falco_summary.txt:md5,f1a9a4b4c97547c7a7c2636b768a3c55",
-                "GID1A_input_1_pe_1_fastqc_data.txt:md5,7f08288004675041f76857235569b245",
-                "GID1A_input_1_pe_2_falco_summary.txt:md5,1d569f6a3e43bbd372a00e5ce17c06fa",
-                "GID1A_input_1_pe_2_fastqc_data.txt:md5,a4c647eaffe18f9f0dc704f6f87bcb27",
-                "GID1A_input_2_pe_1_falco_summary.txt:md5,cea232901a39992737f437daceeeb085",
-                "GID1A_input_2_pe_1_fastqc_data.txt:md5,e9cc3b31085dfeadb542b568eecc2e55",
-                "GID1A_input_2_pe_2_falco_summary.txt:md5,53dc43ab55437d38ae52899fbda0d454",
-                "GID1A_input_2_pe_2_fastqc_data.txt:md5,3d7f0ab56a9a7e1ab2f337b5505dee0d",
-                "GID1A_output_1_pe_1_falco_summary.txt:md5,04ce942cdf517655a88a668ea8214539",
-                "GID1A_output_1_pe_1_fastqc_data.txt:md5,c882a8bd638eaa227cbfddc310877a3f",
-                "GID1A_output_1_pe_2_falco_summary.txt:md5,27511b96ee261a80052228cf4c03b375",
-                "GID1A_output_1_pe_2_fastqc_data.txt:md5,328e4bce6002051b56b1aece56aa04bd",
-                "GID1A_output_2_pe_1_falco_summary.txt:md5,48e1575f8d4e566f501639920ddd125c",
-                "GID1A_output_2_pe_1_fastqc_data.txt:md5,27378f987572c07dfb794ae2453b0f96",
-                "GID1A_output_2_pe_2_falco_summary.txt:md5,e17eec04071e348e929dc5fe0007a367",
-                "GID1A_output_2_pe_2_fastqc_data.txt:md5,02329f5724d6c3a7089b3a6707e7edfa"
+                "multiqc_fastqc.txt:md5,9722ba20a808b49f32f47f710100abb0",
+                "multiqc_general_stats.txt:md5,fe325e06542895afb8c953b0ce41dcac",
+                "GID1A_input_1_pe_1_falco_summary.txt:md5,6e107d08d00095193be79eea4f01730e",
+                "GID1A_input_1_pe_1_fastqc_data.txt:md5,13af962b962067991e5293f26db7d4c5",
+                "GID1A_input_1_pe_2_falco_summary.txt:md5,a580f7072e1d266c9279cbf93da251e1",
+                "GID1A_input_1_pe_2_fastqc_data.txt:md5,6217d50e2efa1b4659061460827f789b",
+                "GID1A_input_2_pe_1_falco_summary.txt:md5,a24fe1e7d2d6edbb2b48a8b00f4ce558",
+                "GID1A_input_2_pe_1_fastqc_data.txt:md5,a11d5fbfc2d4a895e6f3290fa3646e94",
+                "GID1A_input_2_pe_2_falco_summary.txt:md5,e9ae9f1885587f05f1546430da1cf59a",
+                "GID1A_input_2_pe_2_fastqc_data.txt:md5,29d967834ccb2b22de3c13bd13996f1d",
+                "GID1A_output_1_pe_1_falco_summary.txt:md5,82c260737459853cc238a05afec8e433",
+                "GID1A_output_1_pe_1_fastqc_data.txt:md5,d6fd03c9d1244658537792a87ff04c59",
+                "GID1A_output_1_pe_2_falco_summary.txt:md5,e9e60ae5032607d07a44523af0c407f6",
+                "GID1A_output_1_pe_2_fastqc_data.txt:md5,a0dfe68043d31a1e81e84924f802e662",
+                "GID1A_output_2_pe_1_falco_summary.txt:md5,598a2b4037e9810e9c99a7993058847b",
+                "GID1A_output_2_pe_1_fastqc_data.txt:md5,260d25b7194325a34af27c4401c4d676",
+                "GID1A_output_2_pe_2_falco_summary.txt:md5,f4dd810adc2e305f326404a00f3aefab",
+                "GID1A_output_2_pe_2_fastqc_data.txt:md5,ba6df13181d8bc57cf9f0535a44cb632"
             ],
             {
                 "edger_rowCount": 792,
                 "limma_rowCount": 792
             }
         ],
-        "timestamp": "2026-12-02T18:09:42.782486",
+        "timestamp": "2026-12-06T21:26:19.886773",
         "meta": {
             "nf-test": "0.9.4",
             "nextflow": "26.10.0"
@@ -702,7 +702,7 @@
                 },
                 "RAW_DATA_QC": {
                     "dms_data_lint": "0.1.0",
-                    "falco": "2.0.3",
+                    "falco": "2.0.4",
                     "isa-l": "2.32.1"
                 },
                 "RUN_DIMSUM": {
@@ -932,7 +932,7 @@
                 "variant_effect_inspection_tool/variant_effect_inspection_tool.html"
             ]
         ],
-        "timestamp": "2026-12-02T18:13:18.793591",
+        "timestamp": "2026-12-06T21:27:22.215611",
         "meta": {
             "nf-test": "0.9.4",
             "nextflow": "26.10.0"

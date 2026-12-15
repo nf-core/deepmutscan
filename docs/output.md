@@ -53,7 +53,7 @@ The pipeline is built using [Nextflow](https://www.nextflow.io/) and processes d
 
 </details>
 
-[Falco](https://github.com/smithlabcode/falco) runs [FastQC](http://www.bioinformatics.babraham.ac.uk/projects/fastqc/)'s analyses and writes its data format at a fraction of the cost (about a tenth of FastQC's CPU time and a fortieth of its memory). It gives general quality metrics about your sequenced reads: the quality score distribution across your reads, per base sequence content (%A/T/G/C), adapter contamination estimates and overrepresented sequences. The numbers are those FastQC reports. The per-module PASS / WARN / FAIL grades agree with FastQC's, except for two modules: Falco 2.0.3 compares overrepresented sequences and adapter content with its cutoffs in the wrong units, so these two can read PASS where FastQC's cutoffs give WARN or FAIL (reported as [smithlabcode/falco#145](https://github.com/smithlabcode/falco/issues/145), with a fix proposed in [#146](https://github.com/smithlabcode/falco/pull/146)). Their percentages, in the tables and plots, are correct. For further reading see the [FastQC help pages](http://www.bioinformatics.babraham.ac.uk/projects/fastqc/Help/). Before Falco runs, `fq lint` checks that the two files of every library are complete and consistent; the run stops with one message listing every library that fails.
+[Falco](https://github.com/smithlabcode/falco) runs [FastQC](http://www.bioinformatics.babraham.ac.uk/projects/fastqc/)'s analyses and writes its data format at a fraction of the cost (about a tenth of FastQC's CPU time and a sixth of its memory). It gives general quality metrics about your sequenced reads: the quality score distribution across your reads, per base sequence content (%A/T/G/C), adapter contamination estimates and overrepresented sequences. The numbers are those FastQC reports. For further reading see the [FastQC help pages](http://www.bioinformatics.babraham.ac.uk/projects/fastqc/Help/). Before Falco runs, `dms-data-lint` (the checks of `fq lint`) confirms that the two files of every library are complete and consistent; the run stops with one message listing every library that fails.
 
 ![Falco section of the MultiQC report](images/falco_multiqc.png)
 
@@ -126,11 +126,13 @@ These files document every step from raw reads to variant frequencies.
 
 </details>
 
-The error-correction report shows the single-nucleotide substitution error correlation across samples, raw versus corrected counts, the distribution of per-variant correction magnitudes, positional error bias along the ORF and a searchable per-variant table. Libraries can be selected and deselected in the report, for example to compare input and output libraries.
+The error-correction report has five sections: how reproducible the single-nucleotide error rates are across libraries, the anchor evidence they are read from (false and genuine double mutants by codon distance), the error spectrum and its signature fit, raw versus corrected frequencies in every library, and one library in detail (error frequency by class, correction magnitudes, positional error bias along the ORF and a searchable per-variant table). Libraries can be selected and deselected in the report, for example to compare input and output libraries.
 
 ![Error rate reproducibility](images/seq_error1.png)
-![Raw vs. corrected count frequencies](images/seq_error2.png)
-![Per-sample error profile](images/seq_error3.png)
+![False vs. genuine double mutants](images/seq_error2.png)
+![Error mutational spectrum](images/seq_error3.png)
+![Error correction impact](images/seq_error4.png)
+![Per-sample error profile](images/seq_error5.png)
 
 ### Library QC
 
@@ -152,7 +154,6 @@ The error-correction report shows the single-nucleotide substitution error corre
 These plots help to judge the success of the mutagenesis (are all positions and amino acids represented?), the evenness of the fragmentation and sequencing coverage along the ORF, and whether a library was sequenced deeply enough.
 
 ![Counts per coverage heatmap](images/library_QC_counts_per_cov_heatmap.png)
-![Counts per coverage distribution](images/library_QC_logdiff_plot.png)
 ![Counts per coverage distribution by number of changed bases](images/library_QC_logdiff_varying_bases.png)
 ![Rolling coverage](images/library_QC_rolling_coverage.png)
 ![Rolling counts](images/library_QC_rolling_counts.png)
