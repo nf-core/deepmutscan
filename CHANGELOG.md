@@ -3,7 +3,11 @@
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## v1.1.0dev - [unreleased]
+## v1.1.0 - Alba - [2026-12-16]
+
+The performance overhaul of every step, in fifteen pull requests, with three tools of the pipeline's own on Bioconda: `dms-count` (variant counting), `dms-fdmcorrect` (the false-doubles error correction) and `dms-data-lint` (the input FASTQ checks). Merging, alignment, filtering and counting run as one stream per library, at 10 instead of 78 CPU seconds per million merged reads; a run of seven libraries has 39 tasks instead of 60, and the pipeline's container environments 0.92 instead of 1.97 GB.
+
+Results change against v1.0.0, by design. Substitutions are now aligned end to end, so multi-base codon changes near the ends of a read are counted instead of soft-clipped (3-6 % more variant-carrying reads), and the rebuilt false-doubles correction, with the joint coverage of multi-base variants, changes every corrected count and the fitness estimates that follow from it.
 
 ### `Changed`
 

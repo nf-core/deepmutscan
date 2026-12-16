@@ -31,7 +31,7 @@
                     "r-scales": "1.4.0"
                 },
                 "Workflow": {
-                    "nf-core/deepmutscan": "v1.1.0dev"
+                    "nf-core/deepmutscan": "v1.1.0"
                 }
             },
             [
@@ -313,7 +313,7 @@
                     "r-scales": "1.4.0"
                 },
                 "Workflow": {
-                    "nf-core/deepmutscan": "v1.1.0dev"
+                    "nf-core/deepmutscan": "v1.1.0"
                 }
             },
             [
@@ -728,7 +728,7 @@
                     "r-scales": "0.0.0"
                 },
                 "Workflow": {
-                    "nf-core/deepmutscan": "v1.1.0dev"
+                    "nf-core/deepmutscan": "v1.1.0"
                 }
             },
             [
