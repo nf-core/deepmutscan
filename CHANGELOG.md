@@ -3,7 +3,7 @@
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## v1.1.0 - Alba - [2026-12-16]
+## v1.1.0 - Alba - [2026-12-18]
 
 The performance overhaul of every step, in fifteen pull requests, with three tools of the pipeline's own on Bioconda: `dms-count` (variant counting), `dms-fdmcorrect` (the false-doubles error correction) and `dms-data-lint` (the input FASTQ checks). Merging, alignment, filtering and counting run as one stream per library, at 10 instead of 78 CPU seconds per million merged reads; a run of seven libraries has 39 tasks instead of 60, and the pipeline's container environments 0.92 instead of 1.97 GB.
 
