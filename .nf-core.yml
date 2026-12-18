@@ -11,9 +11,7 @@ nf_core_version: 4.2.2
 repository_type: pipeline
 template:
   author: Benjamin Wehnert & Maximilian R. Stammnitz
-  description: "Processing and analysis of deep mutational scanning (DMS) data from
-    shotgun and amplicon sequencing: read alignment, variant counting, sequencing-error
-    correction, library QC and fitness estimation"
+  description: "Processing and analysis of deep mutational scanning (DMS) data from shotgun and amplicon sequencing: read alignment, variant counting, sequencing-error correction, library QC and fitness estimation"
   force: false
   is_nfcore: true
   name: deepmutscan
@@ -21,4 +19,4 @@ template:
   outdir: .
   skip_features:
     - igenomes
-  version: 1.1.0dev
+  version: 1.1.0
