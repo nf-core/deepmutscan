@@ -1,0 +1,150 @@
+name: "fitness_estimation"
+description: |
+  Default fitness estimation of one biological sample, in one task: writes each library's counts in
+  DiMSum's input format, merges them, derives the DiMSum experimental design from the samplesheet, picks the synonymous wildtype
+  proxy, computes raw and rescaled log-enrichment fitness per replicate (synonymous = 0, stop = -1),
+  and draws the count- and fitness-correlation plots and the fitness heatmaps.
+keywords:
+  - deep mutational scanning
+  - dms
+  - fitness calculation
+  - log-ratio
+  - enrichment
+  - heatmap
+tools: null
+input:
+  - - sample:
+        type: map
+        description: |
+          Groovy Map describing the biological sample
+          e.g. `[ sample:'GID1A' ]`
+    - library_ids:
+        type: string
+        description: The ids of the sample's libraries, space-separated - its input and output libraries by replicate, then any others
+    - library_types:
+        type: string
+        description: Their types (input, output, wildtype), space-separated, in the same order
+    - counts:
+        type: list
+        description: Their variant-count tables (library-filtered, error-corrected if a correction ran), in the same order
+        pattern: "*.csv"
+  - - samplesheet_csv:
+        type: file
+        description: The pipeline samplesheet (sample, type, replicate, file1, file2)
+        pattern: "*.csv"
+  - - wt_fasta:
+        type: file
+        description: FASTA file containing the wild-type reference DNA sequence
+        pattern: "*.{fasta,fa}"
+  - - pos_range:
+        type: string
+        description: Start and end positions of the ORF in the format 'start-end' (1-based, inclusive)
+  - - wt_seq:
+        type: file
+        description: Wildtype amino-acid sequence of the ORF, one line (aa_seq.txt)
+        pattern: "*.txt"
+  - - min_counts:
+        type: integer
+        description: Minimum number of reads a variant needs in every input replicate to receive a fitness estimate (`--min_counts`)
+  - - output_pseudocount:
+        type: number
+        description: Pseudocount added to output dropouts; 0 leaves them without an estimate (`--output_pseudocount`)
+
+output:
+  - fitness_input:
+      - sample:
+          type: map
+          description: Groovy Map describing the biological sample
+      - "*_fitness_input.tsv":
+          type: file
+          description: One per library of the sample - its variants as nucleotide sequences of the reading frame with their (corrected) counts, DiMSum's input format, without a header
+          pattern: "*_fitness_input.tsv"
+  - merged_counts:
+      - sample:
+          type: map
+          description: Groovy Map describing the biological sample
+      - counts_merged.tsv:
+          type: file
+          description: Merged variant counts of all input and output libraries of the sample (nt_seq, input1..N, output1..M)
+          pattern: "counts_merged.tsv"
+  - experimental_design:
+      - sample:
+          type: map
+          description: Groovy Map describing the biological sample
+      - experimentalDesign.tsv:
+          type: file
+          description: Experimental design derived from the samplesheet, in DiMSum's input format
+          pattern: "experimentalDesign.tsv"
+  - synonymous_wt:
+      - sample:
+          type: map
+          description: Groovy Map describing the biological sample
+      - synonymous_wt.txt:
+          type: file
+          description: Nucleotide sequence of the synonymous variant used as the wildtype proxy
+          pattern: "synonymous_wt.txt"
+  - fitness_estimation:
+      - sample:
+          type: map
+          description: Groovy Map describing the biological sample
+      - fitness_estimation.tsv:
+          type: file
+          description: Per-variant counts, raw and rescaled fitness per replicate, and mean fitness and standard deviation across replicates
+          pattern: "fitness_estimation.tsv"
+  - counts_corr_pdf:
+      - sample:
+          type: map
+          description: Groovy Map describing the biological sample
+      - fitness_estimation_count_correlation.pdf:
+          type: file
+          description: Pairwise variant-count correlations between all libraries
+          pattern: "fitness_estimation_count_correlation.pdf"
+  - fitness_corr_pdf:
+      - sample:
+          type: map
+          description: Groovy Map describing the biological sample
+      - fitness_estimation_fitness_correlation.pdf:
+          type: file
+          description: Pairwise fitness correlations between replicates
+          pattern: "fitness_estimation_fitness_correlation.pdf"
+  - fitness_heatmap:
+      - sample:
+          type: map
+          description: Groovy Map describing the biological sample
+      - fitness_heatmap.pdf:
+          type: file
+          description: Mean and per-replicate fitness per position and mutant amino acid
+          pattern: "fitness_heatmap.pdf"
+  - versions:
+      - versions.yml:
+          type: file
+          description: File containing software versions
+          pattern: "versions.yml"
+
+authors:
+  - "@BenjaminWehnert1008"
+  - "@MaximilianStammnitz"
+containers:
+  docker:
+    linux/amd64:
+      name: community.wave.seqera.io/library/bioconductor-edger_bioconductor-impute_bioconductor-limma_dms-fdmcorrect_pruned:be9da4b29f56a3d0
+      build_id: bd-be9da4b29f56a3d0_1
+      scan_id: sc-b58d72517313fe11_1
+    linux/arm64:
+      name: community.wave.seqera.io/library/bioconductor-edger_bioconductor-impute_bioconductor-limma_dms-fdmcorrect_pruned:eb9c67f0bb37af3d
+      build_id: bd-eb9c67f0bb37af3d_1
+      scan_id: sc-e7e364da4422530e_1
+  singularity:
+    linux/arm64:
+      name: oras://community.wave.seqera.io/library/bioconductor-edger_bioconductor-impute_bioconductor-limma_dms-fdmcorrect_pruned:398a3d0efdf8d7c1
+      build_id: bd-398a3d0efdf8d7c1_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/00/0088037623e1808bc9fd91628123a8b57da15ecc509c8ceaad1f252e8cc15edf/data
+    linux/amd64:
+      name: oras://community.wave.seqera.io/library/bioconductor-edger_bioconductor-impute_bioconductor-limma_dms-fdmcorrect_pruned:396e0feac8ac61b9
+      build_id: bd-396e0feac8ac61b9_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/e2/e2d657c330e5ac4dcc3b40ef513d377367e60c293e01003906877e40f6865d75/data
+  conda:
+    linux/amd64:
+      lock_file: modules/local/fitness/fitness_estimation/.conda-lock/linux_amd64-bd-be9da4b29f56a3d0_1.txt
+    linux/arm64:
+      lock_file: modules/local/fitness/fitness_estimation/.conda-lock/linux_arm64-bd-eb9c67f0bb37af3d_1.txt

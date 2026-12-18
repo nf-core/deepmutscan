@@ -9,12 +9,12 @@ The directories listed below will be created in the results directory after the 
 ```tree title="nf-core/deepmutscan results"
 results/
 ├── deepmutscan_report.html              # all-in-one, self-contained run report
-├── fastqc/                              # raw read QC per FASTQ file
+├── raw_data_qc/                         # raw read QC per FASTQ file (Falco)
 ├── multiqc/                             # MultiQC report across all FASTQ files
 ├── intermediate_files/                  # reference index, alignments, variant count tables, error correction
-│   ├── bwa/
+│   ├── bwamem3/
 │   ├── merged_reads/                    # read-pair merging statistics
-│   ├── bam_files/sorted/                # only the sorted, indexed BAM is published
+│   ├── bam_files/sorted/                # the sorted, indexed BAM, only with --save_bam
 │   ├── variant_counts/<library>/
 │   └── processed_variant_counts/<library>/
 ├── library_QC/                          # per-library QC plots + run-level error-correction report
@@ -31,7 +31,7 @@ results/
 
 The pipeline is built using [Nextflow](https://www.nextflow.io/) and processes data using the following key steps:
 
-- [FastQC](#fastqc) - Raw read QC
+- [Raw data QC](#raw-data-qc) - Raw read QC (Falco)
 - [MultiQC](#multiqc) - Aggregate report describing results and QC from the whole pipeline
 - [Intermediate files](#intermediate-files) - Reference index, alignments and variant count tables
 - [Error correction](#error-correction) - Sequencing-error corrected count tables and report
@@ -41,20 +41,21 @@ The pipeline is built using [Nextflow](https://www.nextflow.io/) and processes d
 - [All-in-one report](#all-in-one-report) - Self-contained HTML report of the whole run
 - [Pipeline information](#pipeline-information) - Report metrics generated during the workflow execution
 
-### FastQC
+### Raw data QC
 
 <details markdown="1">
 <summary>Output files</summary>
 
-- `fastqc/`
-  - `*_fastqc.html`: FastQC report containing quality metrics.
-  - `*_fastqc.zip`: Zip archive containing the FastQC report, tab-delimited data file and plot images.
+- `raw_data_qc/`
+  - `<library>_{1,2}_fastqc_data.txt`: the quality metrics of each FASTQ file in FastQC's tab-delimited format (read by MultiQC).
+  - `<library>_{1,2}_falco_report.html`: Falco's HTML report of each FASTQ file. Its plots load plotly.js from a CDN, so they need an internet connection; the same plots are in the MultiQC report and the all-in-one report, which work offline.
+  - `<library>_{1,2}_falco_summary.txt`: PASS / WARN / FAIL of each FastQC module.
 
 </details>
 
-[FastQC](http://www.bioinformatics.babraham.ac.uk/projects/fastqc/) gives general quality metrics about your sequenced reads. It provides information about the quality score distribution across your reads, per base sequence content (%A/T/G/C), adapter contamination estimates and overrepresented sequences. For further reading and documentation see the [FastQC help pages](http://www.bioinformatics.babraham.ac.uk/projects/fastqc/Help/).
+[Falco](https://github.com/smithlabcode/falco) runs [FastQC](http://www.bioinformatics.babraham.ac.uk/projects/fastqc/)'s analyses and writes its data format at a fraction of the cost (about a tenth of FastQC's CPU time and a sixth of its memory). It gives general quality metrics about your sequenced reads: the quality score distribution across your reads, per base sequence content (%A/T/G/C), adapter contamination estimates and overrepresented sequences. The numbers are those FastQC reports. For further reading see the [FastQC help pages](http://www.bioinformatics.babraham.ac.uk/projects/fastqc/Help/). Before Falco runs, `dms-data-lint` (the checks of `fq lint`) confirms that the two files of every library are complete and consistent; the run stops with one message listing every library that fails.
 
-![FastQC report](images/fastqc.png)
+![Falco section of the MultiQC report](images/falco_multiqc.png)
 
 ### MultiQC
 
@@ -82,12 +83,15 @@ The pipeline is built using [Nextflow](https://www.nextflow.io/) and processes d
 - `intermediate_files/`
   - `aa_seq.txt`: wildtype amino acid sequence translated from `--reading_frame`.
   - `possible_mutations.csv`: all programmed codon variants per position, as defined by `--mutagenesis_type`; used for library filtering and visualisation.
-  - `bwa/`: BWA index of the reference FASTA.
+  - `bwamem3/`: bwa-mem3 index of the reference FASTA in upper case (`<name>.uppercase.fasta.{amb,ann,bwt.2bit.64,pac}`).
   - `merged_reads/<library>.vsearch_mergepairs.log`: read-pair merging statistics from vsearch (pairs merged, reasons for failed merges, fragment lengths, expected errors).
-  - `bam_files/sorted/<library>.sorted.bam` and `.bai`: the coordinate-sorted, indexed alignments of
-    the merged read pairs, after filtering - exactly what the variant counter reads. This is the only
-    BAM the pipeline writes: merging, alignment, filtering and sorting run as one stream.
-  - `variant_counts/<library>/<library>.variant_counts.tsv`: variant count table with one row per observed combination of nucleotide changes, its count, coverage and codon / amino acid annotation. No count threshold is applied here: `--min_counts` acts only on fitness estimation.
+  - `merged_reads/<library>.tiled_flanks.tsv` (`--sequencing tiled` only): the constant 5' and 3' flanks of the library's reads, whether each was given, found from the reads or not found, and whether it was added to the reference for the alignment.
+  - `bam_files/sorted/<library>.sorted.bam` and `.bai` (only with `--save_bam`): the coordinate-sorted,
+    indexed alignments of the merged read pairs, after filtering (mapped, primary, MAPQ >= 30) - what
+    the variant counter reads (with `--sequencing tiled`, aligned to the reference with any added flanks). Alignments with an insertion, deletion or reference skip are kept in the
+    BAM but ignored by the counter. Merging, alignment, filtering and counting run as one stream, and
+    the counter does not need the alignments sorted, so without `--save_bam` no BAM is written at all.
+  - `variant_counts/<library>/<library>.variant_counts.tsv`: variant count table with one row per observed combination of nucleotide changes, its count, its coverage (the number of reads that cover all of its changed bases) and codon / amino acid annotation. No count threshold is applied here: `--min_counts` acts only on fitness estimation.
   - `variant_counts/<library>/variant_counts_columns.tsv`: description of every column of the variant count table.
   - `processed_variant_counts/<library>/`:
     - `annotated_variantCounts.csv`: variant counts annotated with codon and amino acid changes and counts per coverage.
@@ -106,17 +110,29 @@ These files document every step from raw reads to variant frequencies.
 
 - `intermediate_files/processed_variant_counts/<library>/` (unless `--error_correction none`)
   - `variantCounts_filtered_by_library_error_corrected.csv`, `library_completed_variantCounts_error_corrected.csv`, `variantCounts_for_heatmaps_error_corrected.csv`: corrected versions of the tables above. The corrected counts are used by all downstream steps; in `variantCounts_filtered_by_library_error_corrected.csv`, the original counts are kept in the `counts_raw` and `counts_per_cov_raw` columns.
-  - `seq_error_rate.csv` (`--error_correction false_doubles` only): estimated sequencing error rate for every possible single-nucleotide substitution along the reference.
+  - `seq_error_rate.csv` (`--error_correction false_doubles` only): for every possible single-nucleotide substitution along the reference, its observed frequency (`1nt counts/coverage`), the error rate subtracted (`1nt false counts/coverage`), this library's false-double reads and exposure (`false double reads (F)`, `exposure (M)`), the pooled evidence the rate was estimated from (`pooled F`, `pooled M`) and, for `--false_doubles_method eb`, the prior mean, prior strength and shrinkage weight (the share of the estimate that comes from the variant's own evidence).
+  - `fdm_evidence.csv`, `fdm_evidence_summary.csv` (`--error_correction false_doubles` only): the false-double evidence of this library per single-nucleotide variant (substitution type, trinucleotide context, _F_, _M_), and a one-line summary including the fitted decay of joint coverage with codon distance the genuine-double measurement (`gd_reads`, `gd_exposure`, `gd_kappa`: reads carrying two programmed multi-nucleotide variants, relative to independent co-occurrence) and the false-double rate inside versus outside the `--min_FDdist` exclusion (`near_*`, `far_*`). `fdm_exposure_by_distance.csv` gives the same exposure _M_ resolved by the codon distance to the anchor, which the pooled fit needs to weight each anchor by kappa at its own distance.
+  - `fdm_distance_profile.csv` (`--error_correction false_doubles` only): per codon distance between a variant and its anchor, the false-double reads and exposure and the genuine-double reads and expectation; drives the report's anchor section.
+- `intermediate_files/false_doubles_pools/<pool>/` (`--error_correction false_doubles` only), one folder per pool of libraries (`--false_doubles_pooling`)
+  - `fdm_rates.csv`: pooled evidence and estimated error rate of every single-nucleotide variant.
+  - `fdm_rates_per_library.csv`: the same estimator applied to each library of the pool alone, for comparison in the report (not used for correction).
+  - `fdm_prior_fit.csv`: the fitted empirical-Bayes prior per level (global, substitution type, trinucleotide context) – pooled rate, prior mean, prior strength `nu` and whether it was fitted or inherited from the level above – and the pool's median shrinkage weight.
+- `error_signatures/<pool>/` (`--error_correction false_doubles`, unless `--skip_error_signatures`), one folder per pool of libraries
+  - `error_signatures.csv`: the signatures selected for each spectrum (`fdm`; with a wildtype library also `wt` and `excess`), their exposures with bootstrap 95 % intervals, the reconstruction cosine and the share of reads the reconstruction accounts for.
+  - `error_spectra.csv`: the 96-channel spectra on GRCh37 trinucleotide composition and each selected signature's contribution to their reconstruction.
+  - `error_signatures.json`: everything above plus the candidate screen and the forward-selection curve, as read by the report.
 - `library_QC/`
-  - `error_correction_report.html`: interactive report of the correction across all libraries of the run.
+  - `error_correction_report.html`: interactive report of the correction across all libraries of the run. **1 · ERROR REPRODUCIBILITY** sets the pooled error rate(s) (top rows) against every library's own estimate, as a correlation matrix with a scatter for each pair. **ERROR EVIDENCE** (`--error_correction false_doubles` only) plots, against the codon distance between the two changes, the genuine double-mutant rate (reads carrying two programmed codon variants — 2+2, 3+2, 3+3 changed bases — which no sequencing error can create) above the false-double rate (an anchor plus one changed base, 2+1 or 3+1: the error evidence), both per anchor-spanning read on one 10⁻⁷–10⁻² axis; the `--min_FDdist` window is shaded. **ERROR SPECTRUM** shows the 96-channel spectrum of the errors this run corrects — the wildtype-template errors under `--error_correction wildtype`, the false-double errors under `false_doubles` — with its signature reconstruction and a one-line description of each signature. **2 · ERROR IMPACT** shows raw versus corrected frequency, one panel per corrected file. **3 · SINGLE FILE** recomputes every panel for one chosen file. Error-frequency axes are fixed at 10⁻⁷ to 10⁻² throughout, so panels compare directly.
 
 </details>
 
-The error-correction report shows the single-nucleotide substitution error correlation across samples, raw versus corrected counts, the distribution of per-variant correction magnitudes, positional error bias along the ORF and a searchable per-variant table. Libraries can be selected and deselected in the report, for example to compare input and output libraries.
+The error-correction report has five sections: how reproducible the single-nucleotide error rates are across libraries, the anchor evidence they are read from (false and genuine double mutants by codon distance), the error spectrum and its signature fit, raw versus corrected frequencies in every library, and one library in detail (error frequency by class, correction magnitudes, positional error bias along the ORF and a searchable per-variant table). Libraries can be selected and deselected in the report, for example to compare input and output libraries.
 
 ![Error rate reproducibility](images/seq_error1.png)
-![Raw vs. corrected count frequencies](images/seq_error2.png)
-![Per-sample error profile](images/seq_error3.png)
+![False vs. genuine double mutants](images/seq_error2.png)
+![Error mutational spectrum](images/seq_error3.png)
+![Error correction impact](images/seq_error4.png)
+![Per-sample error profile](images/seq_error5.png)
 
 ### Library QC
 
@@ -138,7 +154,6 @@ The error-correction report shows the single-nucleotide substitution error corre
 These plots help to judge the success of the mutagenesis (are all positions and amino acids represented?), the evenness of the fragmentation and sequencing coverage along the ORF, and whether a library was sequenced deeply enough.
 
 ![Counts per coverage heatmap](images/library_QC_counts_per_cov_heatmap.png)
-![Counts per coverage distribution](images/library_QC_logdiff_plot.png)
 ![Counts per coverage distribution by number of changed bases](images/library_QC_logdiff_varying_bases.png)
 ![Rolling coverage](images/library_QC_rolling_coverage.png)
 ![Rolling counts](images/library_QC_rolling_counts.png)
@@ -161,9 +176,9 @@ These plots help to judge the success of the mutagenesis (are all positions and 
   - `single_rep_counts/<library>_fitness_input.tsv`: per-library count tables in DiMSum input format. These are written for every run, also without `--fitness`.
   - `DiMSum_results/`
     - `single_rep_counts/<library>_fitness_input.tsv` (with `--dimsum`): per-library count tables in DiMSum input format.
-    - `dimsum_results/` (with `--dimsum`): the complete [DiMSum](https://github.com/lehner-lab/DiMSum) default output, including its HTML `report.html`, fitness tables (`fitness_singles.txt`, `fitness_doubles.txt`, `fitness_synonymous.txt`, `fitness_wildtype.txt`, `fitness_singles_MaveDB.csv`) and `.RData` objects.
+    - `dimsum_results/` (with `--dimsum`): the complete [DiMSum](https://github.com/lehner-lab/DiMSum) STEAM output (stages 4–5, run from DiMSum 1.4's bundled code, `bin/dimsum_fitness.R`), including its HTML `report.html`, fitness tables (`fitness_singles.txt`, `fitness_doubles.txt`, `fitness_synonymous.txt`, `fitness_wildtype.txt`, `fitness_singles_MaveDB.csv`) and `.RData` objects.
   - `mutscan_results/` (with `--mutscan`)
-    - `fitness_estimation_mutscan_edgeR.tsv`, `fitness_estimation_mutscan_limma.tsv`: [mutscan](https://github.com/fmicompbio/mutscan) default variant enrichment estimates with edgeR and limma.
+    - `fitness_estimation_mutscan_edgeR.tsv`, `fitness_estimation_mutscan_limma.tsv`: variant enrichment estimates with edgeR and limma-voom, following [mutscan](https://github.com/fmicompbio/mutscan)'s default analysis; the first column `mutant` is the amino-acid level mutant name (`WT`, `A1L`, `A1L_K5R`, …) that the counts were aggregated by, the remaining columns are edgeR's `topTags()` / limma's `topTable()` output (identical to mutscan's tables, except that a first-position TTG/CTG variant codon is named L, not M).
     - `mutscan_counts_corr.pdf`, `mutscan_edgeR_volcano.pdf`, `mutscan_limma_volcano.pdf`: count correlation and volcano plots.
 
 </details>
@@ -209,6 +224,7 @@ The report brings all the important metrics and visual results of a run together
 
 - `pipeline_info/`
   - Reports generated by Nextflow: `execution_report_<timestamp>.html`, `execution_timeline_<timestamp>.html`, `execution_trace_<timestamp>.txt` and `pipeline_dag_<timestamp>.html`.
+  - Carbon-footprint estimate of the run by [nf-co2footprint](https://nextflow-io.github.io/nf-co2footprint/): `co2footprint_report_<timestamp>.html` (per-process energy use and CO₂e, overview plots), `co2footprint_summary_<timestamp>.txt` and `co2footprint_trace_<timestamp>.txt` (one line per task). The estimate follows the Green Algorithms method from the resources each task used and requested; set `--co2_location` (Electricity Maps zone of the compute site) in a site profile for the local grid mix instead of the global average, and the data-centre PUE in a `co2footprint { pue = ... }` block of the same profile.
   - Reports generated by the pipeline: `pipeline_report.html`, `pipeline_report.txt` and `nf_core_deepmutscan_software_mqc_versions.yml`. The `pipeline_report*` files will only be present if the `--email` / `--email_on_fail` parameters are used when running the pipeline.
   - Parameters used by the pipeline run: `params_<timestamp>.json`.
 

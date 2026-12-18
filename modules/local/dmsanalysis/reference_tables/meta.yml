@@ -1,0 +1,88 @@
+name: "dmsanalysis_reference_tables"
+description: |
+  The two reference tables of a run, in one task: the wildtype amino-acid sequence of the reading
+  frame, and the table of all programmed codon variants per position for the mutagenesis strategy
+  (e.g. NNK, NNS, or a custom codon library). The latter is the ground truth for library filtering,
+  the QC plots and the rarefaction; the former fixes the ORF axis of every downstream plot.
+keywords:
+  - deep mutational scanning
+  - dms
+  - mutagenesis
+  - library design
+  - variants
+  - translation
+tools: null
+input:
+  - - meta:
+        type: map
+        description: |
+          Groovy Map containing sample information
+          e.g. `[ id:'ref' ]`
+    - wt_seq:
+        type: file
+        description: FASTA file containing the wild-type reference DNA sequence
+        pattern: "*.{fasta,fa}"
+  - - pos_range:
+        type: string
+        description: Start and stop positions of the ORF in the format 'start-stop' (1-based, inclusive), e.g. '352-1383'
+  - - mutagenesis_type:
+        type: string
+        description: |
+          Type of mutagenic primers used.
+          Supported types: nnk, nns, nnh, nnn, nnk_nns, nnk_nns_nnh, or custom.
+  - - custom_codon_library:
+        type: file
+        description: |
+          Optional CSV file defining a custom codon library.
+          Only required if mutagenesis_type is set to 'custom'.
+
+output:
+  - aa_seq:
+      - meta:
+          type: map
+          description: Groovy Map containing sample information
+      - aa_seq.txt:
+          type: file
+          description: Wildtype amino-acid sequence translated from the reading frame, one line
+          pattern: "aa_seq.txt"
+  - possible_mutations:
+      - meta:
+          type: map
+          description: Groovy Map containing sample information
+      - possible_mutations.csv:
+          type: file
+          description: CSV file containing all programmed codon variants per position (Codon_Number, wt_codon, Variant)
+          pattern: "possible_mutations.csv"
+  - versions:
+      - versions.yml:
+          type: file
+          description: File containing software versions
+          pattern: "versions.yml"
+
+authors:
+  - "@BenjaminWehnert1008"
+  - "@MaximilianStammnitz"
+containers:
+  docker:
+    linux/amd64:
+      name: community.wave.seqera.io/library/bioconductor-edger_bioconductor-impute_bioconductor-limma_dms-fdmcorrect_pruned:be9da4b29f56a3d0
+      build_id: bd-be9da4b29f56a3d0_1
+      scan_id: sc-b58d72517313fe11_1
+    linux/arm64:
+      name: community.wave.seqera.io/library/bioconductor-edger_bioconductor-impute_bioconductor-limma_dms-fdmcorrect_pruned:eb9c67f0bb37af3d
+      build_id: bd-eb9c67f0bb37af3d_1
+      scan_id: sc-e7e364da4422530e_1
+  singularity:
+    linux/amd64:
+      name: oras://community.wave.seqera.io/library/bioconductor-edger_bioconductor-impute_bioconductor-limma_dms-fdmcorrect_pruned:396e0feac8ac61b9
+      build_id: bd-396e0feac8ac61b9_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/e2/e2d657c330e5ac4dcc3b40ef513d377367e60c293e01003906877e40f6865d75/data
+    linux/arm64:
+      name: oras://community.wave.seqera.io/library/bioconductor-edger_bioconductor-impute_bioconductor-limma_dms-fdmcorrect_pruned:398a3d0efdf8d7c1
+      build_id: bd-398a3d0efdf8d7c1_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/00/0088037623e1808bc9fd91628123a8b57da15ecc509c8ceaad1f252e8cc15edf/data
+  conda:
+    linux/amd64:
+      lock_file: modules/local/dmsanalysis/reference_tables/.conda-lock/linux_amd64-bd-be9da4b29f56a3d0_1.txt
+    linux/arm64:
+      lock_file: modules/local/dmsanalysis/reference_tables/.conda-lock/linux_arm64-bd-eb9c67f0bb37af3d_1.txt

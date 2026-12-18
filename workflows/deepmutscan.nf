@@ -3,27 +3,19 @@
     IMPORT MODULES / SUBWORKFLOWS / FUNCTIONS
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 */
-include { FASTQC                 } from '../modules/nf-core/fastqc/main'
-include { FASTQ_CHECK            } from '../modules/local/fastq_check/main'
+include { RAW_DATA_QC            } from '../modules/local/raw_data_qc/main'
 include { MULTIQC                } from '../modules/nf-core/multiqc/main'
-include { BWA_INDEX              } from '../modules/nf-core/bwa/index/main'
-include { MERGE_ALIGN            } from '../modules/local/bamprocessing/merge_align/main'
-include { VARIANTCOUNTING            } from '../modules/local/variantcounting/main'
-include { DMSANALYSIS_AASEQ      } from '../modules/local/dmsanalysis/aa_seq/main'
-include { DMSANALYSIS_POSSIBLE_MUTATIONS      } from '../modules/local/dmsanalysis/possible_mutations/main'
+include { PREPARE_REFERENCE      } from '../modules/local/prepare_reference/main'
+include { MERGE_ALIGN_COUNT      } from '../modules/local/merge_align_count/main'
+include { DMSANALYSIS_REFERENCE_TABLES } from '../modules/local/dmsanalysis/reference_tables/main'
 include { DMSANALYSIS_PROCESS_VARIANT_COUNTS      } from '../modules/local/dmsanalysis/process_variant_counts/main'
-include { DMSANALYSIS_ERROR_CORRECTION_FALSE_DOUBLES } from '../modules/local/dmsanalysis/error_correction_false_doubles/main'
+include { DMSANALYSIS_FDM_ESTIMATE                  } from '../modules/local/dmsanalysis/fdm_estimate/main'
 include { DMSANALYSIS_ERROR_CORRECTION_WILDTYPE      } from '../modules/local/dmsanalysis/error_correction_wildtype/main'
-include { VISUALIZATION_COUNTS_PER_COV      } from '../modules/local/visualization/counts_per_cov/main'
-include { VISUALIZATION_COUNTS_HEATMAP      } from '../modules/local/visualization/counts_heatmap/main'
-include { VISUALIZATION_GLOBAL_POS_BIASES_COUNTS      } from '../modules/local/visualization/global_pos_biases_counts/main'
-include { VISUALIZATION_GLOBAL_POS_BIASES_COV      } from '../modules/local/visualization/global_pos_biases_cov/main'
-include { VISUALIZATION_LOGDIFF      } from '../modules/local/visualization/logdiff/main'
-include { VISUALIZATION_SEQDEPTH      } from '../modules/local/visualization/seqdepth/main'
+include { DMSANALYSIS_ERROR_SIGNATURES              } from '../modules/local/dmsanalysis/error_signatures/main'
+include { VISUALIZATION_LIBRARY_QC          } from '../modules/local/visualization/library_qc/main'
 include { VISUALIZATION_ERROR_CORRECTION_REPORT } from '../modules/local/visualization/error_correction_report/main'
 include { VISUALIZATION_SUMMARY_REPORT } from '../modules/local/visualization/summary_report/main'
 include { VARIANT_EFFECT_INSPECTION_TOOL } from '../modules/local/structure/variant_effect_inspection_tool/main'
-include { COUNTS_TO_FITNESS          } from '../modules/local/fitness/counts_to_fitness/main'
 
 include { CALCULATE_FITNESS } from '../subworkflows/local/calculate_fitness/main'
 
@@ -34,6 +26,7 @@ include { methodsDescriptionText } from '../subworkflows/local/utils_nfcore_deep
 include { asBool                 } from '../subworkflows/local/utils_nfcore_deepmutscan_pipeline'
 include { asInt                  } from '../subworkflows/local/utils_nfcore_deepmutscan_pipeline'
 include { checkFastqReports      } from '../subworkflows/local/utils_nfcore_deepmutscan_pipeline'
+include { warnLowBaseQuality     } from '../subworkflows/local/utils_nfcore_deepmutscan_pipeline'
 
 /*
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -52,14 +45,31 @@ workflow DEEPMUTSCAN {
 
     main:
 
+    // `--false_doubles_codon_window` (v1.0.0) became `--max_FDdist` in v1.1.0: it is the upper
+    // bound of the same anchor-distance range that `--min_FDdist` bounds from below. Fail with a clear
+    // message rather than silently ignoring the old name.
+    if (params.containsKey('false_doubles_codon_window')) {
+        error("--false_doubles_codon_window has been renamed to --max_FDdist (default 40), the companion of --min_FDdist. Anchors are used when min_FDdist < distance <= max_FDdist.")
+    }
+
     def ch_versions = Channel.empty()
     def ch_multiqc_files = Channel.empty()
 
     // Define input channels from parameters. The reference and the samplesheet are one file per run,
     // so they are value channels: every task that needs them reads the same value, however many
-    // libraries there are. Outputs of processes whose inputs are all value channels (BWA_INDEX,
-    // DMSANALYSIS_AASEQ, DMSANALYSIS_POSSIBLE_MUTATIONS, EXPDESIGN_FITNESS) are value channels too.
-    def ch_fasta = Channel.value(tuple([id: 'ref'], file(params.fasta, checkIfExists: true)))
+    // libraries there are. Outputs of processes whose inputs are all value channels (PREPARE_REFERENCE,
+    // DMSANALYSIS_REFERENCE_TABLES, EXPDESIGN_FITNESS) are value channels too.
+    //
+    // MODULE: the reference, prepared once per run: in upper case, before any step reads it, and its
+    // bwa-mem3 index. Lower-case (soft-masked) bases are the same bases, but the counter, the error
+    // correction and the fitness steps compare reference and read bases as characters, so a
+    // soft-masked stretch would read as mismatches (and stop the error correction with a coordinate
+    // mismatch). Header lines are left as they are; a Windows line end is dropped with the case change.
+    //
+    PREPARE_REFERENCE(
+        Channel.value(tuple([id: 'ref'], file(params.fasta, checkIfExists: true)))
+    )
+    def ch_fasta = PREPARE_REFERENCE.out.fasta                               // tuple(val(meta), path(fasta)), a value channel
     def ch_fasta_file = ch_fasta.map { _meta, fasta -> fasta }               // path(fasta)
 
     // CLI params arrive as Strings; normalise once here (see asBool/asInt)
@@ -100,76 +110,73 @@ workflow DEEPMUTSCAN {
     }
 
     //
-    // MODULE: Check that the input FASTQ files are complete and consistent (fq lint). Every later
-    // step waits for all libraries to pass; otherwise the run stops with one message listing every
+    // MODULE: Raw data QC, one task per library: check that the input FASTQ files are complete and
+    // consistent (dms_data_lint), and write the FastQC report of each file with Falco. Every later step
+    // waits for all libraries to pass; otherwise the run stops with one message listing every
     // faulty library. Quick checks of the first record of each file already ran at start-up.
     //
-    FASTQ_CHECK(ch_samplesheet)
+    RAW_DATA_QC(ch_samplesheet)
 
     def ch_reads = ch_samplesheet
-        .join(FASTQ_CHECK.out.report)                                         // [meta, reads, report]
+        .join(RAW_DATA_QC.out.report)                                         // [meta, reads, report]
         .toList()
         .map { rows -> checkFastqReports(rows) }                              // stops the run on any FAIL
         .flatMap { rows -> rows.collect { meta, reads, _report -> [ meta, reads ] } }
 
-    //
-    // MODULE: Run FastQC
-    //
-    FASTQC(ch_reads)
-    ch_multiqc_files = ch_multiqc_files.mix(FASTQC.out.zip.map{ _meta, file -> file })
+    // A warning (the run goes on) for libraries whose reads have no base quality as high as
+    // --base_qual: their bases outside the mates' overlap cannot be counted
+    RAW_DATA_QC.out.max_base_qual
+        .toList()
+        .map { rows -> warnLowBaseQuality(rows, params.base_qual as int) }
 
-    //
-    // MODULE: BWA Index
-    //
-    BWA_INDEX (
-        ch_fasta
-    )
+    ch_multiqc_files = ch_multiqc_files.mix(RAW_DATA_QC.out.data.flatMap { _meta, files -> files })
 
     //
     // MODULE: Merge each raw read pair into a consensus read (vsearch), align the merged reads
-    // (BWA-MEM), filter the alignments, and coordinate-sort and index them (samtools), streamed in
-    // one task per library. The sorted, indexed BAM is what the read-based counter needs.
+    // (bwa-mem3), filter the alignments (samtools) and count the variants (dms_count), streamed in
+    // one task per library. The counter reads the alignments as they arrive; a sorted, indexed BAM
+    // is written only with --save_bam.
     //
-    MERGE_ALIGN(
+    MERGE_ALIGN_COUNT(
       ch_reads,                        // tuple(val(meta), path(reads)): checked raw paired-end FASTQ
-      BWA_INDEX.out.index              // tuple(val(meta2), path(index)), a value channel
+      PREPARE_REFERENCE.out.index,     // tuple(val(meta2), path(index)), a value channel
+      ch_fasta_file,                   // path(fasta)
+      reading_frame_ch,                // val(reading_frame string, 1-based inclusive)
+      base_qual_ch,                    // val(base_qual)
+      min_flank_ch,                    // val(min_flank)
+      asBool(params.save_bam),         // val(save_bam)
+      params.sequencing,               // val(sequencing): shotgun or tiled
+      [params.flank_5prime ?: '', params.flank_3prime ?: '']   // tuple(val(flank_5prime), val(flank_3prime)); '' = find
     )
 
-    // One task per library (the sorted, indexed BAMs); the other inputs are value channels
-    VARIANTCOUNTING(
-      MERGE_ALIGN.out.bam, // tuple(val(meta), path(bam), path(bai))
-      ch_fasta_file,       // path(fasta)
-      reading_frame_ch,    // val(reading_frame string, 1-based inclusive)
-      base_qual_ch,        // val(base_qual)
-      min_flank_ch         // val(min_flank)
-    )
-    ch_versions = ch_versions.mix(VARIANTCOUNTING.out.versions)
-
-    DMSANALYSIS_AASEQ (
-      ch_fasta,
-      reading_frame_ch
-    )
-    ch_versions = ch_versions.mix(DMSANALYSIS_AASEQ.out.versions)
-
-    DMSANALYSIS_POSSIBLE_MUTATIONS(
+    //
+    // MODULE: the two reference tables of the run - the wildtype amino-acid sequence of the reading
+    // frame and the table of all programmed codon variants - in one task
+    //
+    DMSANALYSIS_REFERENCE_TABLES(
       ch_fasta,
       reading_frame_ch,           // pos_range (as val)
       mutagenesis_type_ch,        // mutagenesis_type (as val)
       custom_codon_library_ch     // custom_codon_library (path, or [] if not given)
     )
-    ch_versions = ch_versions.mix(DMSANALYSIS_POSSIBLE_MUTATIONS.out.versions)
+    ch_versions = ch_versions.mix(DMSANALYSIS_REFERENCE_TABLES.out.versions)
 
     // Run-level reference tables, as value channels (paths only)
-    def ch_aa_seq             = DMSANALYSIS_AASEQ.out.aa_seq.map { _meta, f -> f }
-    def ch_possible_mutations = DMSANALYSIS_POSSIBLE_MUTATIONS.out.possible_mutations.map { _meta, f -> f }
+    def ch_aa_seq             = DMSANALYSIS_REFERENCE_TABLES.out.aa_seq.map { _meta, f -> f }
+    def ch_possible_mutations = DMSANALYSIS_REFERENCE_TABLES.out.possible_mutations.map { _meta, f -> f }
 
     // One item per library
-    def ch_vc = VARIANTCOUNTING.out.variant_counts   // tuple(val(meta), path)
+    def ch_vc = MERGE_ALIGN_COUNT.out.variant_counts // tuple(val(meta), path)
 
+    // One task per library: its count tables and, with --error_correction false_doubles, its
+    // false-double reads F and exposure M for every single-nucleotide variant (the FDM evidence)
     DMSANALYSIS_PROCESS_VARIANT_COUNTS(
       ch_vc,                        // tuple(val(meta), path(variantCounts))
       ch_possible_mutations,        // path(possible_mutations)
-      ch_aa_seq                     // path(aa_seq)
+      ch_aa_seq,                    // path(aa_seq)
+      ch_fasta_file,                // path(fasta): base_mut is in this reference's coordinate frame
+      params.error_correction == 'false_doubles',
+      params.max_FDdist, params.min_FDdist
     )
 
     ch_versions = ch_versions.mix(DMSANALYSIS_PROCESS_VARIANT_COUNTS.out.versions)
@@ -184,19 +191,86 @@ workflow DEEPMUTSCAN {
     // Replaces the filtered + heatmap channels with corrected versions; downstream fitness
     // picks up correction via the `counts_corrected` column, count heatmaps via canonical names.
     //
+    def ch_fdm_rate_tables = channel.value([])   // filled by the false-doubles branch, for the report
+    def ch_signature_json  = channel.value([])   // error-spectrum signature fits, for the report
+    def ch_anchor_profiles = channel.value([])   // per-library anchor distance profiles, for the report
     if (params.error_correction == 'false_doubles') {
-      // per sample: counts + library-filtered counts + completed library table
-      def ch_fd_in       = ch_vc.join(variantCounts_filtered_by_library_ch).join(library_completed_variantCounts_ch)  // (meta, raw, filtered, completed)
-      // the reference the reads were aligned to (base_mut is in this fasta's coordinate frame);
-      // the estimator and the mode/window are run-level constants.
-      DMSANALYSIS_ERROR_CORRECTION_FALSE_DOUBLES(
-        ch_fd_in, ch_fasta_file, ch_aa_seq,
-        params.false_doubles_method, asInt(params.false_doubles_codon_window)
-      )
-      ch_versions = ch_versions.mix(DMSANALYSIS_ERROR_CORRECTION_FALSE_DOUBLES.out.versions)
-      variantCounts_filtered_by_library_ch = DMSANALYSIS_ERROR_CORRECTION_FALSE_DOUBLES.out.corrected.map { meta, filt, heat, comp -> tuple(meta, filt) }
-      variantCounts_for_heatmaps_ch        = DMSANALYSIS_ERROR_CORRECTION_FALSE_DOUBLES.out.corrected.map { meta, filt, heat, comp -> tuple(meta, heat) }
-      library_completed_variantCounts_ch   = DMSANALYSIS_ERROR_CORRECTION_FALSE_DOUBLES.out.corrected.map { meta, filt, heat, comp -> tuple(meta, comp) }
+      // The evidence of each library comes with its counts processing (DMSANALYSIS_PROCESS_VARIANT_COUNTS).
+
+      // 1. per pool: sum F and M across the pooled libraries, estimate the error rates once and
+      //    correct every library of the pool with them. The distance profiles and distance-resolved
+      //    exposures travel with the evidence, so that the genuine-double rate kappa(d) is fitted on
+      //    the pool rather than on one library
+      def ch_pools = DMSANALYSIS_PROCESS_VARIANT_COUNTS.out.evidence
+        .join(DMSANALYSIS_PROCESS_VARIANT_COUNTS.out.profile)
+        .join(DMSANALYSIS_PROCESS_VARIANT_COUNTS.out.exposure)
+        .join(variantCounts_filtered_by_library_ch)
+        .join(library_completed_variantCounts_ch)
+        .map { meta, ev, prof, expo, filt, comp ->
+          tuple(falseDoublesPool(meta, params.false_doubles_pooling), meta, ev, prof, expo, filt, comp) }
+        .groupTuple()
+        // the libraries of a pool in the order of their ids, whatever order their tasks finished in:
+        // the pooled sums, and with them the estimate, must not depend on scheduling
+        .map { pool, metas, evs, profs, expos, filts, comps ->
+          def idx  = byId(metas.collect { m -> m.id })
+          def libs = idx.collect { i -> metas[i] }
+          tuple([id: pool, wildtype: libs.every { m -> m.type == 'wildtype' }], libs, libs.collect { m -> m.id }.join(' '),
+                idx.collect { i -> evs[i] }, idx.collect { i -> profs[i] }, idx.collect { i -> expos[i] },
+                idx.collect { i -> filts[i] }, idx.collect { i -> comps[i] }) }
+      DMSANALYSIS_FDM_ESTIMATE(ch_pools, ch_fasta_file, ch_aa_seq,
+                               params.false_doubles_method, params.false_doubles_prior,
+                               params.max_FDdist, params.subtract_genuine_doubles)
+      ch_versions = ch_versions.mix(DMSANALYSIS_FDM_ESTIMATE.out.versions)
+      // pooled and per-library rates of every pool, for the error-correction report
+      ch_fdm_rate_tables = DMSANALYSIS_FDM_ESTIMATE.out.rates.map { _pmeta, f -> f }
+        .mix(DMSANALYSIS_FDM_ESTIMATE.out.rates_per_library.map { _pmeta, f -> f })
+        .toSortedList { a, b -> a.toString() <=> b.toString() }
+
+      ch_anchor_profiles = DMSANALYSIS_PROCESS_VARIANT_COUNTS.out.profile.map { _meta, f -> f }
+        .toSortedList { a, b -> a.toString() <=> b.toString() }
+
+      // 2. per pool, reporting only: signature fit of the error spectrum - the false-double rates, the
+      //    sample's wildtype-template rates (if any) and the excess of the former over the latter
+      if (!params.skip_error_signatures) {
+        def ch_ev_sum = DMSANALYSIS_PROCESS_VARIANT_COUNTS.out.evidence.join(DMSANALYSIS_PROCESS_VARIANT_COUNTS.out.summary)  // (meta, evidence, summary)
+        // wildtype-template evidence of every sample, as one map sample -> [evidence, ...] (empty if none)
+        def ch_wt_by_sample = ch_ev_sum
+          .filter { meta, _ev, _sm -> meta.type == 'wildtype' }
+          .map { meta, ev, _sm -> [meta.sample, meta.id, ev] }
+          .toList()
+          .map { rows -> rows.groupBy { row -> row[0] }.collectEntries { k, v -> [(k): v.sort { a, b -> a[1] <=> b[1] }.collect { row -> row[2] }] } }
+        def ch_sig_in = ch_ev_sum
+          .filter { meta, _ev, _sm -> meta.type != 'wildtype' }
+          .map { meta, ev, sm -> tuple(falseDoublesPool(meta, params.false_doubles_pooling), meta.sample, meta.id, ev, sm) }
+          .groupTuple()
+          .combine(ch_wt_by_sample)
+          .map { pool, samples, ids, evs, sms, wt_map ->
+            def idx = byId(ids)
+            tuple(pool, [id: pool, sample: samples[0]], idx.collect { i -> evs[i] }, idx.collect { i -> sms[i] }, wt_map[samples[0]] ?: [])
+          }
+          // the pooled rates carry G, the distance-weighted genuine-double reads the estimator removed,
+          // so the spectrum is built on exactly the evidence the correction used
+          .combine(DMSANALYSIS_FDM_ESTIMATE.out.rates.map { pmeta, rates -> tuple(pmeta.id, rates) }, by: 0)
+          .map { _pool, pmeta, evs, sms, wts, rates -> tuple(pmeta, evs, sms, wts, rates) }
+        DMSANALYSIS_ERROR_SIGNATURES(
+          ch_sig_in,
+          file(params.error_signatures_candidates ?: "${projectDir}/assets/error_signatures/candidate_signatures_GRCh37.csv", checkIfExists: true),
+          file("${projectDir}/assets/error_signatures/trinucleotide_counts_GRCh37.csv", checkIfExists: true),
+          file("${projectDir}/assets/error_signatures/signature_descriptions.csv", checkIfExists: true),
+          params.error_signatures_max_cosine, params.error_signatures_bootstraps, params.error_signatures_genuine_doubles
+        )
+        ch_versions = ch_versions.mix(DMSANALYSIS_ERROR_SIGNATURES.out.versions)
+        ch_signature_json = DMSANALYSIS_ERROR_SIGNATURES.out.json.map { _pmeta, f -> f }
+          .toSortedList { a, b -> a.toString() <=> b.toString() }
+      }
+
+      // 3. the corrected tables of each library, from its pool's task
+      def ch_corrected = DMSANALYSIS_FDM_ESTIMATE.out.corrected
+        .flatMap { _pmeta, libs, filts, heats, comps ->
+          libs.collect { m -> tuple(m, fileOfLibrary(filts, m.id), fileOfLibrary(heats, m.id), fileOfLibrary(comps, m.id)) } }
+      variantCounts_filtered_by_library_ch = ch_corrected.map { meta, filt, _heat, _comp -> tuple(meta, filt) }
+      variantCounts_for_heatmaps_ch        = ch_corrected.map { meta, _filt, heat, _comp -> tuple(meta, heat) }
+      library_completed_variantCounts_ch   = ch_corrected.map { meta, _filt, _heat, comp -> tuple(meta, comp) }
     }
     else if (params.error_correction == 'wildtype') {
       // pair each non-wildtype sample with the wildtype sample of the same `sample` base
@@ -230,6 +304,10 @@ workflow DEEPMUTSCAN {
         ch_ec.map { rows -> rows.collect { it[1] } },
         params.error_correction,
         params.false_doubles_method,
+        ch_fdm_rate_tables,
+        ch_signature_json,
+        ch_anchor_profiles,
+        params.min_FDdist,
         file("${projectDir}/assets/error_correction_report/ec_report_template.html", checkIfExists: true)
       )
       ch_versions = ch_versions.mix(VISUALIZATION_ERROR_CORRECTION_REPORT.out.versions)
@@ -238,86 +316,58 @@ workflow DEEPMUTSCAN {
       )
     }
 
-    VISUALIZATION_COUNTS_PER_COV(
-      variantCounts_for_heatmaps_ch
-    )
+    //
+    // MODULE: library QC - the count and counts-per-coverage heatmaps, the sliding-window count and
+    // coverage profiles, the LogDiff distributions and (with --run_seqdepth) the sequencing-depth
+    // rarefaction of every library, in one task per library. The plots take seconds; scheduling six
+    // tasks per library for them took longer than drawing them.
+    //
+    def ch_qc_in = variantCounts_filtered_by_library_ch
+      .join(variantCounts_for_heatmaps_ch)
+      .join(library_completed_variantCounts_ch)                   // (meta, filtered, heatmap table, completed)
 
-    VISUALIZATION_COUNTS_HEATMAP(
-      variantCounts_for_heatmaps_ch
-    )
-
-    VISUALIZATION_GLOBAL_POS_BIASES_COUNTS(
-      variantCounts_filtered_by_library_ch,
-      ch_aa_seq,
-      sliding_window_size_ch
-    )
-
-    VISUALIZATION_GLOBAL_POS_BIASES_COV(
-      variantCounts_filtered_by_library_ch,
-      ch_aa_seq,
+    VISUALIZATION_LIBRARY_QC(
+      ch_qc_in,
+      ch_aa_seq,                    // path(aa_seq)
+      ch_possible_mutations,        // path(possible_mutations)
       sliding_window_size_ch,
-      aimed_cov_ch
+      aimed_cov_ch,
+      run_seqdepth
     )
-
-    VISUALIZATION_LOGDIFF(
-      library_completed_variantCounts_ch
-    )
-
-    ch_versions = ch_versions
-      .mix(VISUALIZATION_COUNTS_PER_COV.out.versions)
-      .mix(VISUALIZATION_COUNTS_HEATMAP.out.versions)
-      .mix(VISUALIZATION_GLOBAL_POS_BIASES_COUNTS.out.versions)
-      .mix(VISUALIZATION_GLOBAL_POS_BIASES_COV.out.versions)
-      .mix(VISUALIZATION_LOGDIFF.out.versions)
+    ch_versions = ch_versions.mix(VISUALIZATION_LIBRARY_QC.out.versions)
 
     // library QC plots (original R PDFs) + the tables the report re-plots interactively
     ch_report_assets = ch_report_assets
-      .mix(VISUALIZATION_GLOBAL_POS_BIASES_COV.out.rolling_coverage.map          { meta, f -> [['qc', meta.id, 'rolling_coverage.pdf'], f] })
-      .mix(VISUALIZATION_GLOBAL_POS_BIASES_COUNTS.out.rolling_counts.map         { meta, f -> [['qc', meta.id, 'rolling_counts.pdf'], f] })
-      .mix(VISUALIZATION_GLOBAL_POS_BIASES_COUNTS.out.rolling_counts_per_cov.map { meta, f -> [['qc', meta.id, 'rolling_counts_per_cov.pdf'], f] })
-      .mix(VISUALIZATION_COUNTS_HEATMAP.out.counts_heatmap.map                   { meta, f -> [['qc', meta.id, 'counts_heatmap.pdf'], f] })
-      .mix(VISUALIZATION_COUNTS_PER_COV.out.counts_per_cov_heatmap.map           { meta, f -> [['qc', meta.id, 'counts_per_cov_heatmap.pdf'], f] })
-      .mix(VISUALIZATION_LOGDIFF.out.logdiff_plot.map                            { meta, f -> [['qc', meta.id, 'logdiff_plot.pdf'], f] })
-      .mix(VISUALIZATION_LOGDIFF.out.logdiff_varying_bases.map                   { meta, f -> [['qc', meta.id, 'logdiff_varying_bases.pdf'], f] })
-      .mix(variantCounts_filtered_by_library_ch.map                              { meta, f -> [['filtered', meta.id, 'counts.csv'], f] })
-      .mix(variantCounts_for_heatmaps_ch.map                                     { meta, f -> [['heatmap', meta.id, 'heatmap.csv'], f] })
+      .mix(VISUALIZATION_LIBRARY_QC.out.rolling_coverage.map       { meta, f -> [['qc', meta.id, 'rolling_coverage.pdf'], f] })
+      .mix(VISUALIZATION_LIBRARY_QC.out.rolling_counts.map         { meta, f -> [['qc', meta.id, 'rolling_counts.pdf'], f] })
+      .mix(VISUALIZATION_LIBRARY_QC.out.rolling_counts_per_cov.map { meta, f -> [['qc', meta.id, 'rolling_counts_per_cov.pdf'], f] })
+      .mix(VISUALIZATION_LIBRARY_QC.out.counts_heatmap.map         { meta, f -> [['qc', meta.id, 'counts_heatmap.pdf'], f] })
+      .mix(VISUALIZATION_LIBRARY_QC.out.counts_per_cov_heatmap.map { meta, f -> [['qc', meta.id, 'counts_per_cov_heatmap.pdf'], f] })
+      .mix(VISUALIZATION_LIBRARY_QC.out.logdiff_plot.map           { meta, f -> [['qc', meta.id, 'logdiff_plot.pdf'], f] })
+      .mix(VISUALIZATION_LIBRARY_QC.out.logdiff_varying_bases.map  { meta, f -> [['qc', meta.id, 'logdiff_varying_bases.pdf'], f] })
+      // The rarefaction curve (only with --run_seqdepth; the channel is empty otherwise) travels to the
+      // summary report, which re-plots it per file under Sequencing QC (the PDF is still written to
+      // the results folder for the record).
+      .mix(VISUALIZATION_LIBRARY_QC.out.curve.map                  { meta, f -> [['seqdepth', meta.id, 'seqdepth.csv'], f] })
+      .mix(variantCounts_filtered_by_library_ch.map                { meta, f -> [['filtered', meta.id, 'counts.csv'], f] })
+      .mix(variantCounts_for_heatmaps_ch.map                       { meta, f -> [['heatmap', meta.id, 'heatmap.csv'], f] })
       // Fixes the ORF axis at the wildtype length: positions with no library coverage still have to
       // occupy a slot, or every rolling window downstream is computed over the wrong neighbourhood.
-      .mix(ch_aa_seq.map                                                         { f -> [['aa_seq', 'run', 'aa_seq.txt'], f] })
+      .mix(ch_aa_seq.map                                           { f -> [['aa_seq', 'run', 'aa_seq.txt'], f] })
       // Needed to name the exact nucleotide change behind each heatmap cell: the fitness table gives
       // the variant ORFs, and the wildtype to diff them against only exists in the reference.
-      .mix(ch_fasta.map                                                          { _meta, f -> [['fasta', 'run', 'reference.fasta'], f] })
-
-    if (run_seqdepth) {
-      VISUALIZATION_SEQDEPTH(
-        variantCounts_filtered_by_library_ch,
-        ch_possible_mutations
-      )
-      ch_versions = ch_versions.mix(VISUALIZATION_SEQDEPTH.out.versions)
-      // The rarefaction curve travels to the summary report, which re-plots it per file under
-      // Sequencing QC (the PDF is still written to the results folder for the record).
-      ch_report_assets = ch_report_assets.mix(
-        VISUALIZATION_SEQDEPTH.out.curve.map { meta, f -> [['seqdepth', meta.id, 'seqdepth.csv'], f] }
-      )
-    }
+      .mix(ch_fasta.map                                            { _meta, f -> [['fasta', 'run', 'reference.fasta'], f] })
 
     // Execution of fitness estimation, if --fitness true
     if (run_fitness) {
 
-        // Per-library count tables in DiMSum input format, merged by CALCULATE_FITNESS
-        COUNTS_TO_FITNESS(
-          variantCounts_filtered_by_library_ch, // tuple(val(meta), path)
-          ch_fasta_file,                        // path(fasta)
-          reading_frame_ch                      // val(reading_frame)
-        )
-        ch_versions = ch_versions.mix(COUNTS_TO_FITNESS.out.versions)
-
+        // One task per sample: each library's counts in DiMSum's input format, merged, then fitness
         CALCULATE_FITNESS (
-            COUNTS_TO_FITNESS.out.fitness_input, // Input from previous step
+            variantCounts_filtered_by_library_ch, // tuple(val(meta), path): each library's (corrected) counts
             ch_samplesheet_csv,                   // Path to samplesheet
             ch_fasta,                             // The original Fasta tuple
             reading_frame_ch,                     // Reading frame value channel
-            DMSANALYSIS_AASEQ.out.aa_seq,         // Amino Acid Sequence (for Heatmap)
+            DMSANALYSIS_REFERENCE_TABLES.out.aa_seq, // Amino acid sequence (for the heatmap)
             run_dimsum,                           // Boolean: run DiMSum
             run_mutscan                           // Boolean: run mutscan
         )
@@ -484,8 +534,35 @@ workflow DEEPMUTSCAN {
     emit:
     multiqc_report = MULTIQC.out.report.map { _meta, report -> [report] }.toList() // channel: /path/to/multiqc_report.html
     versions       = ch_versions                 // channel: [ path(versions.yml) ]
-    bwa_index      = BWA_INDEX.out.index
-    merged_bam     = MERGE_ALIGN.out.bam
+    bwa_index      = PREPARE_REFERENCE.out.index
+    merged_bam     = MERGE_ALIGN_COUNT.out.bam
+}
+
+/*
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    FUNCTIONS
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+*/
+
+// Pool of libraries that share one false-doubles error-rate estimate (--false_doubles_pooling).
+// Wildtype-template libraries carry no programmed variants and are never pooled.
+def falseDoublesPool(meta, pooling) {
+    if (meta.type == 'wildtype' || pooling == 'none') {
+        return meta.id as String
+    }
+    return pooling == 'replicates' ? "${meta.sample}_${meta.type}" as String : meta.sample as String
+}
+
+// The file of library `id` among the per-library outputs of a pooled task, which writes each library's
+// files into a folder named after it
+def fileOfLibrary(files, id) {
+    return [files].flatten().find { f -> f.parent.name == id }
+}
+
+// Positions 0..n-1 of `ids` in ascending id order: grouped per-library files are put in this order, so a
+// pooled computation sees its libraries in the same order whichever task finished first.
+def byId(ids) {
+    return (0..<ids.size()).toList().sort { a, b -> ids[a] <=> ids[b] }
 }
 
 /*

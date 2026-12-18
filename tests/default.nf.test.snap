@@ -2,99 +2,40 @@
     "-profile test, without fitness, error correction, SeqDepth and structure": {
         "content": [
             {
-                "BWA_INDEX": {
-                    "bwa": "0.7.19-r1273"
-                },
-                "DMSANALYSIS_AASEQ": {
-                    "r-base": "4.5.1",
-                    "r-Biostrings": "2.78.0"
-                },
-                "DMSANALYSIS_POSSIBLE_MUTATIONS": {
-                    "r-base": "4.5.1",
-                    "biostrings": "2.78.0"
-                },
                 "DMSANALYSIS_PROCESS_VARIANT_COUNTS": {
+                    "r-base": "4.5.1"
+                },
+                "DMSANALYSIS_REFERENCE_TABLES": {
+                    "r-base": "4.5.1"
+                },
+                "MERGE_ALIGN_COUNT": {
+                    "bwa-mem3": "0.17.0",
+                    "dms_count": "0.2.0",
+                    "htslib": 1.25,
+                    "isa-l": "2.32.1",
+                    "samtools": 1.25,
+                    "vsearch": "2.32.0"
+                },
+                "PREPARE_REFERENCE": {
+                    "bwa-mem3": "0.17.0",
+                    "gawk": "5.3.1"
+                },
+                "RAW_DATA_QC": {
+                    "dms_data_lint": "0.1.0",
+                    "falco": "2.0.4",
+                    "isa-l": "2.32.1"
+                },
+                "VISUALIZATION_LIBRARY_QC": {
                     "r-base": "4.5.1",
-                    "r-dplyr": "1.1.4",
-                    "r-Biostrings": "2.78.0",
-                    "r-stringr": "1.6.0",
-                    "r-ggplot2": "4.0.2",
-                    "r-tidyr": "1.3.1",
-                    "r-reshape2": "1.4.4",
-                    "r-scales": "1.4.0"
-                },
-                "FASTQC": {
-                    "fastqc": "0.13.0"
-                },
-                "FASTQ_CHECK": {
-                    "fq": "0.12.0"
-                },
-                "MERGE_ALIGN": {
-                    "bwa": "0.7.19-r1273",
-                    "samtools": 1.21,
-                    "vsearch": "2.30.0"
-                },
-                "VARIANTCOUNTING": {
-                    "python": "3.12.13",
-                    "pysam": "0.24.0",
-                    "polars": "1.33.1",
-                    "pyarrow": "24.0.0",
-                    "numpy": "2.5.1",
-                    "biopython": 1.87
-                },
-                "VISUALIZATION_COUNTS_HEATMAP": {
-                    "r-base": "4.5.1",
-                    "r-dplyr": "1.1.4",
-                    "r-ggplot2": "4.0.2"
-                },
-                "VISUALIZATION_COUNTS_PER_COV": {
-                    "r-base": "4.5.1",
-                    "r-dplyr": "1.1.4",
-                    "r-ggplot2": "4.0.2"
-                },
-                "VISUALIZATION_GLOBAL_POS_BIASES_COUNTS": {
-                    "r-base": "4.5.1",
-                    "r-dplyr": "1.1.4",
-                    "r-ggplot2": "4.0.2",
-                    "r-scales": "1.4.0",
-                    "r-zoo": "1.8.15"
-                },
-                "VISUALIZATION_GLOBAL_POS_BIASES_COV": {
-                    "r-base": "4.5.1",
-                    "r-dplyr": "1.1.4",
-                    "r-ggplot2": "4.0.2",
-                    "r-scales": "1.4.0",
-                    "r-zoo": "1.8.15"
-                },
-                "VISUALIZATION_LOGDIFF": {
-                    "r-base": "4.5.1",
-                    "r-dplyr": "1.1.4",
                     "r-ggplot2": "4.0.2",
                     "r-scales": "1.4.0"
                 },
                 "Workflow": {
-                    "nf-core/deepmutscan": "v1.0.0"
+                    "nf-core/deepmutscan": "v1.1.0"
                 }
             },
             [
                 "deepmutscan_report.html",
-                "fastqc",
-                "fastqc/GID1A_input_1_pe_1_fastqc.html",
-                "fastqc/GID1A_input_1_pe_1_fastqc.zip",
-                "fastqc/GID1A_input_1_pe_2_fastqc.html",
-                "fastqc/GID1A_input_1_pe_2_fastqc.zip",
-                "fastqc/GID1A_input_2_pe_1_fastqc.html",
-                "fastqc/GID1A_input_2_pe_1_fastqc.zip",
-                "fastqc/GID1A_input_2_pe_2_fastqc.html",
-                "fastqc/GID1A_input_2_pe_2_fastqc.zip",
-                "fastqc/GID1A_output_1_pe_1_fastqc.html",
-                "fastqc/GID1A_output_1_pe_1_fastqc.zip",
-                "fastqc/GID1A_output_1_pe_2_fastqc.html",
-                "fastqc/GID1A_output_1_pe_2_fastqc.zip",
-                "fastqc/GID1A_output_2_pe_1_fastqc.html",
-                "fastqc/GID1A_output_2_pe_1_fastqc.zip",
-                "fastqc/GID1A_output_2_pe_2_fastqc.html",
-                "fastqc/GID1A_output_2_pe_2_fastqc.zip",
                 "intermediate_files",
                 "intermediate_files/aa_seq.txt",
                 "intermediate_files/bam_files",
@@ -107,12 +48,11 @@
                 "intermediate_files/bam_files/sorted/GID1A_output_1_pe.sorted.bam.bai",
                 "intermediate_files/bam_files/sorted/GID1A_output_2_pe.sorted.bam",
                 "intermediate_files/bam_files/sorted/GID1A_output_2_pe.sorted.bam.bai",
-                "intermediate_files/bwa",
-                "intermediate_files/bwa/GID1A.amb",
-                "intermediate_files/bwa/GID1A.ann",
-                "intermediate_files/bwa/GID1A.bwt",
-                "intermediate_files/bwa/GID1A.pac",
-                "intermediate_files/bwa/GID1A.sa",
+                "intermediate_files/bwamem3",
+                "intermediate_files/bwamem3/GID1A.uppercase.fasta.amb",
+                "intermediate_files/bwamem3/GID1A.uppercase.fasta.ann",
+                "intermediate_files/bwamem3/GID1A.uppercase.fasta.bwt.2bit.64",
+                "intermediate_files/bwamem3/GID1A.uppercase.fasta.pac",
                 "intermediate_files/merged_reads",
                 "intermediate_files/merged_reads/GID1A_input_1_pe.vsearch_mergepairs.log",
                 "intermediate_files/merged_reads/GID1A_input_2_pe.vsearch_mergepairs.log",
@@ -188,17 +128,17 @@
                 "library_QC/GID1A_output_2_pe/rolling_coverage.pdf",
                 "multiqc",
                 "multiqc/multiqc_data",
-                "multiqc/multiqc_data/fastqc-status-check-heatmap.txt",
-                "multiqc/multiqc_data/fastqc_adapter_content_plot.txt",
-                "multiqc/multiqc_data/fastqc_overrepresented_sequences_plot.txt",
-                "multiqc/multiqc_data/fastqc_per_base_n_content_plot.txt",
-                "multiqc/multiqc_data/fastqc_per_base_sequence_quality_plot.txt",
-                "multiqc/multiqc_data/fastqc_per_sequence_gc_content_plot_Counts.txt",
-                "multiqc/multiqc_data/fastqc_per_sequence_gc_content_plot_Percentages.txt",
-                "multiqc/multiqc_data/fastqc_per_sequence_quality_scores_plot.txt",
-                "multiqc/multiqc_data/fastqc_sequence_counts_plot.txt",
-                "multiqc/multiqc_data/fastqc_sequence_duplication_levels_plot.txt",
-                "multiqc/multiqc_data/fastqc_top_overrepresented_sequences_table.txt",
+                "multiqc/multiqc_data/falco-status-check-heatmap.txt",
+                "multiqc/multiqc_data/falco_adapter_content_plot.txt",
+                "multiqc/multiqc_data/falco_overrepresented_sequences_plot.txt",
+                "multiqc/multiqc_data/falco_per_base_n_content_plot.txt",
+                "multiqc/multiqc_data/falco_per_base_sequence_quality_plot.txt",
+                "multiqc/multiqc_data/falco_per_sequence_gc_content_plot_Counts.txt",
+                "multiqc/multiqc_data/falco_per_sequence_gc_content_plot_Percentages.txt",
+                "multiqc/multiqc_data/falco_per_sequence_quality_scores_plot.txt",
+                "multiqc/multiqc_data/falco_sequence_counts_plot.txt",
+                "multiqc/multiqc_data/falco_sequence_duplication_levels_plot.txt",
+                "multiqc/multiqc_data/falco_top_overrepresented_sequences_table.txt",
                 "multiqc/multiqc_data/llms-full.txt",
                 "multiqc/multiqc_data/multiqc.log",
                 "multiqc/multiqc_data/multiqc.parquet",
@@ -210,213 +150,179 @@
                 "multiqc/multiqc_data/multiqc_sources.txt",
                 "multiqc/multiqc_report.html",
                 "pipeline_info",
-                "pipeline_info/nf_core_deepmutscan_software_mqc_versions.yml"
+                "pipeline_info/nf_core_deepmutscan_software_mqc_versions.yml",
+                "raw_data_qc",
+                "raw_data_qc/GID1A_input_1_pe_1_falco_report.html",
+                "raw_data_qc/GID1A_input_1_pe_1_falco_summary.txt",
+                "raw_data_qc/GID1A_input_1_pe_1_fastqc_data.txt",
+                "raw_data_qc/GID1A_input_1_pe_2_falco_report.html",
+                "raw_data_qc/GID1A_input_1_pe_2_falco_summary.txt",
+                "raw_data_qc/GID1A_input_1_pe_2_fastqc_data.txt",
+                "raw_data_qc/GID1A_input_2_pe_1_falco_report.html",
+                "raw_data_qc/GID1A_input_2_pe_1_falco_summary.txt",
+                "raw_data_qc/GID1A_input_2_pe_1_fastqc_data.txt",
+                "raw_data_qc/GID1A_input_2_pe_2_falco_report.html",
+                "raw_data_qc/GID1A_input_2_pe_2_falco_summary.txt",
+                "raw_data_qc/GID1A_input_2_pe_2_fastqc_data.txt",
+                "raw_data_qc/GID1A_output_1_pe_1_falco_report.html",
+                "raw_data_qc/GID1A_output_1_pe_1_falco_summary.txt",
+                "raw_data_qc/GID1A_output_1_pe_1_fastqc_data.txt",
+                "raw_data_qc/GID1A_output_1_pe_2_falco_report.html",
+                "raw_data_qc/GID1A_output_1_pe_2_falco_summary.txt",
+                "raw_data_qc/GID1A_output_1_pe_2_fastqc_data.txt",
+                "raw_data_qc/GID1A_output_2_pe_1_falco_report.html",
+                "raw_data_qc/GID1A_output_2_pe_1_falco_summary.txt",
+                "raw_data_qc/GID1A_output_2_pe_1_fastqc_data.txt",
+                "raw_data_qc/GID1A_output_2_pe_2_falco_report.html",
+                "raw_data_qc/GID1A_output_2_pe_2_falco_summary.txt",
+                "raw_data_qc/GID1A_output_2_pe_2_fastqc_data.txt"
             ],
             [
                 "aa_seq.txt:md5,421287586f566191f7da4a7aad7d24a8",
-                "GID1A_input_1_pe.sorted.bam:md5,f6f70f175a259b51118211e9ecdc448a",
-                "GID1A_input_1_pe.sorted.bam.bai:md5,7849e651aa7acf5f7115cecc363543d4",
-                "GID1A_input_2_pe.sorted.bam:md5,f4b104add46667fbb4bbde9b133cf85f",
-                "GID1A_input_2_pe.sorted.bam.bai:md5,7a0ade1ca56fe93360b47dcfae9320d4",
-                "GID1A_output_1_pe.sorted.bam:md5,5ef977bce382cc482d5e54caf8bbf0a9",
-                "GID1A_output_1_pe.sorted.bam.bai:md5,07f22ae72d17d4520a356224802c3be8",
-                "GID1A_output_2_pe.sorted.bam:md5,f6533b6b830870b3b580e92270086bd3",
-                "GID1A_output_2_pe.sorted.bam.bai:md5,88058222a6b68257119a51f073fe5d5e",
-                "GID1A.amb:md5,383ef17f6abb846ab669ebac30f5659b",
-                "GID1A.ann:md5,30c4a2204f9166d9594c790e0ca58793",
-                "GID1A.bwt:md5,120149e0239465625c2dd20a171701fd",
-                "GID1A.pac:md5,104f743d81d39b2527b5ae52db26654c",
-                "GID1A.sa:md5,1f697dcb3fedd2f3f29642598bdd795b",
+                "GID1A_input_1_pe.sorted.bam:md5,abfbe4226d7253edc253d4ca8332e24f",
+                "GID1A_input_1_pe.sorted.bam.bai:md5,625c346d7717750be39ee45166979e03",
+                "GID1A_input_2_pe.sorted.bam:md5,4c08b16af61b2b87f38b89eae172d496",
+                "GID1A_input_2_pe.sorted.bam.bai:md5,523ffe2bdfae436626170ff06f62c3bf",
+                "GID1A_output_1_pe.sorted.bam:md5,a20ff4fd1bd00adcef3e492438092e27",
+                "GID1A_output_1_pe.sorted.bam.bai:md5,d4f8a95d8913755701790d6ea9507836",
+                "GID1A_output_2_pe.sorted.bam:md5,107f64a16c9f13d0451d94a1f29595fd",
+                "GID1A_output_2_pe.sorted.bam.bai:md5,465a36cb7934c9ab0296c2d6d65a74ea",
+                "GID1A.uppercase.fasta.amb:md5,383ef17f6abb846ab669ebac30f5659b",
+                "GID1A.uppercase.fasta.ann:md5,30c4a2204f9166d9594c790e0ca58793",
+                "GID1A.uppercase.fasta.bwt.2bit.64:md5,9dffdbe159c10d2c22af7cae3ab22ec3",
+                "GID1A.uppercase.fasta.pac:md5,104f743d81d39b2527b5ae52db26654c",
                 "GID1A_input_1_pe.vsearch_mergepairs.log:md5,51c035ba4bcda5576d6e18c56b48a58d",
                 "GID1A_input_2_pe.vsearch_mergepairs.log:md5,0e46e95d1b785d0e960d4dbf3e708ab6",
                 "GID1A_output_1_pe.vsearch_mergepairs.log:md5,48324c59dc485dacd915b56f41df3c3f",
                 "GID1A_output_2_pe.vsearch_mergepairs.log:md5,524984565b8bf5b0d1b8621093586c9c",
                 "possible_mutations.csv:md5,9ce59fe91b726b1d88587a13fa899567",
-                "variantCounts_for_heatmaps.csv:md5,3289d2dda00fab39d5fad7936215525b",
-                "variantCounts_for_heatmaps.csv:md5,336c502a6e2af0fd2b45984854429155",
-                "variantCounts_for_heatmaps.csv:md5,4879ed667a10ca7c736ea2545818dc5c",
-                "variantCounts_for_heatmaps.csv:md5,15160acc57acbb0a7a3c9bc2ade6933f",
-                "GID1A_input_1_pe.variant_counts.tsv:md5,88c7ec57c87392c8e4035a9f11546eee",
-                "variant_counts_columns.tsv:md5,c94801255a553ce5ff4a00d3170f6768",
-                "GID1A_input_2_pe.variant_counts.tsv:md5,3bcde582934457db6a85ac8505a64593",
-                "variant_counts_columns.tsv:md5,c94801255a553ce5ff4a00d3170f6768",
-                "GID1A_output_1_pe.variant_counts.tsv:md5,2809cac79b67eea742ee5836bfc664f8",
-                "variant_counts_columns.tsv:md5,c94801255a553ce5ff4a00d3170f6768",
-                "GID1A_output_2_pe.variant_counts.tsv:md5,3a32172e359f551fdf0e6e540de7d08a",
-                "variant_counts_columns.tsv:md5,c94801255a553ce5ff4a00d3170f6768",
-                "fastqc-status-check-heatmap.txt:md5,58a9580c11af4210b1af65753383e120",
-                "fastqc_adapter_content_plot.txt:md5,2990ad34b6fa29151dd4b9a38828afbe",
-                "fastqc_overrepresented_sequences_plot.txt:md5,bd15a88aec7c1a85fe798b8a2d9cac77",
-                "fastqc_per_base_n_content_plot.txt:md5,6af419871cdec77149cf013b72e82417",
-                "fastqc_per_base_sequence_quality_plot.txt:md5,460b8e65cf8d58087b3143ba78b30e17",
-                "fastqc_per_sequence_gc_content_plot_Counts.txt:md5,7f1eacaa19e912e18a4419b23e749e3a",
-                "fastqc_per_sequence_gc_content_plot_Percentages.txt:md5,0e405d9394ae8aeaa6ae162e18f7c195",
-                "fastqc_per_sequence_quality_scores_plot.txt:md5,5d1ee338c146901ca9f1690f7ee47200",
-                "fastqc_sequence_counts_plot.txt:md5,8b438078b7f3475b6ce659cc4b8dca11",
-                "fastqc_sequence_duplication_levels_plot.txt:md5,a0839f96103959fd7265cbb986e2724a",
+                "variantCounts_for_heatmaps.csv:md5,f861b28e77c7c423c853a8fd1a666673",
+                "variantCounts_for_heatmaps.csv:md5,b417bb9e33352a09fe881bc861f69f8b",
+                "variantCounts_for_heatmaps.csv:md5,e50bb974389b857c7495f123061b954f",
+                "variantCounts_for_heatmaps.csv:md5,de5a1676af6047ea0c607df3d6cf0f9d",
+                "GID1A_input_1_pe.variant_counts.tsv:md5,c33b1955bc2ee6372ca711d4ae5b1bce",
+                "variant_counts_columns.tsv:md5,f46f6f940c4db037263984d27c10000d",
+                "GID1A_input_2_pe.variant_counts.tsv:md5,65f64c151196b0685fc8cd6020902c5f",
+                "variant_counts_columns.tsv:md5,f46f6f940c4db037263984d27c10000d",
+                "GID1A_output_1_pe.variant_counts.tsv:md5,07c0f0643a220ea7acd458eed4e98dea",
+                "variant_counts_columns.tsv:md5,f46f6f940c4db037263984d27c10000d",
+                "GID1A_output_2_pe.variant_counts.tsv:md5,0aefaa04054b3553394aeb18866cc8c2",
+                "variant_counts_columns.tsv:md5,f46f6f940c4db037263984d27c10000d",
+                "falco-status-check-heatmap.txt:md5,58a9580c11af4210b1af65753383e120",
+                "falco_adapter_content_plot.txt:md5,db702ec55dec776470786db449dfdc2e",
+                "falco_overrepresented_sequences_plot.txt:md5,c24e3d0c49bbf7188753858a6c1e759b",
+                "falco_per_base_n_content_plot.txt:md5,2123cc1655f3b51479c6573da8605230",
+                "falco_per_base_sequence_quality_plot.txt:md5,0b20984d45be4d0239d7a405b21b3ffb",
+                "falco_per_sequence_gc_content_plot_Counts.txt:md5,a3ff2661b93c7fa92735c1dc317a78bb",
+                "falco_per_sequence_gc_content_plot_Percentages.txt:md5,23714cccff5bfe33a0b6804a03eb9ac2",
+                "falco_per_sequence_quality_scores_plot.txt:md5,5d1ee338c146901ca9f1690f7ee47200",
+                "falco_sequence_counts_plot.txt:md5,8b438078b7f3475b6ce659cc4b8dca11",
+                "falco_sequence_duplication_levels_plot.txt:md5,58810cc29fa34ed196a756a7c19a1315",
                 "multiqc_citations.txt:md5,4c806e63a283ec1b7e78cdae3a923d4f",
-                "multiqc_fastqc.txt:md5,5eee3e766f3e598e0aec50309aee075d",
-                "multiqc_general_stats.txt:md5,7c2fd44ded06835128a208d3365aa23b"
+                "multiqc_fastqc.txt:md5,9722ba20a808b49f32f47f710100abb0",
+                "multiqc_general_stats.txt:md5,fe325e06542895afb8c953b0ce41dcac",
+                "GID1A_input_1_pe_1_falco_summary.txt:md5,6e107d08d00095193be79eea4f01730e",
+                "GID1A_input_1_pe_1_fastqc_data.txt:md5,13af962b962067991e5293f26db7d4c5",
+                "GID1A_input_1_pe_2_falco_summary.txt:md5,a580f7072e1d266c9279cbf93da251e1",
+                "GID1A_input_1_pe_2_fastqc_data.txt:md5,6217d50e2efa1b4659061460827f789b",
+                "GID1A_input_2_pe_1_falco_summary.txt:md5,a24fe1e7d2d6edbb2b48a8b00f4ce558",
+                "GID1A_input_2_pe_1_fastqc_data.txt:md5,a11d5fbfc2d4a895e6f3290fa3646e94",
+                "GID1A_input_2_pe_2_falco_summary.txt:md5,e9ae9f1885587f05f1546430da1cf59a",
+                "GID1A_input_2_pe_2_fastqc_data.txt:md5,29d967834ccb2b22de3c13bd13996f1d",
+                "GID1A_output_1_pe_1_falco_summary.txt:md5,82c260737459853cc238a05afec8e433",
+                "GID1A_output_1_pe_1_fastqc_data.txt:md5,d6fd03c9d1244658537792a87ff04c59",
+                "GID1A_output_1_pe_2_falco_summary.txt:md5,e9e60ae5032607d07a44523af0c407f6",
+                "GID1A_output_1_pe_2_fastqc_data.txt:md5,a0dfe68043d31a1e81e84924f802e662",
+                "GID1A_output_2_pe_1_falco_summary.txt:md5,598a2b4037e9810e9c99a7993058847b",
+                "GID1A_output_2_pe_1_fastqc_data.txt:md5,260d25b7194325a34af27c4401c4d676",
+                "GID1A_output_2_pe_2_falco_summary.txt:md5,f4dd810adc2e305f326404a00f3aefab",
+                "GID1A_output_2_pe_2_fastqc_data.txt:md5,ba6df13181d8bc57cf9f0535a44cb632"
             ]
         ],
-        "timestamp": "2026-10-23T12:23:29.777971",
+        "timestamp": "2026-12-06T21:26:54.043386",
         "meta": {
             "nf-test": "0.9.4",
-            "nextflow": "26.04.1"
+            "nextflow": "26.10.0"
         }
     },
     "-profile test": {
         "content": [
             {
-                "BWA_INDEX": {
-                    "bwa": "0.7.19-r1273"
+                "DMSANALYSIS_ERROR_SIGNATURES": {
+                    "python": "3.12.3",
+                    "pandas": "2.2.1",
+                    "numpy": "1.26.4"
                 },
-                "COUNTS_TO_FITNESS": {
+                "DMSANALYSIS_FDM_ESTIMATE": {
                     "r-base": "4.5.1",
-                    "r-Biostrings": "2.78.0"
-                },
-                "DMSANALYSIS_AASEQ": {
-                    "r-base": "4.5.1",
-                    "r-Biostrings": "2.78.0"
-                },
-                "DMSANALYSIS_ERROR_CORRECTION_FALSE_DOUBLES": {
-                    "r-base": "4.5.1",
-                    "r-stringr": "1.6.0",
-                    "r-Biostrings": "2.78.0"
-                },
-                "DMSANALYSIS_POSSIBLE_MUTATIONS": {
-                    "r-base": "4.5.1",
-                    "biostrings": "2.78.0"
+                    "dms-fdmcorrect": "0.1.2"
                 },
                 "DMSANALYSIS_PROCESS_VARIANT_COUNTS": {
                     "r-base": "4.5.1",
-                    "r-dplyr": "1.1.4",
-                    "r-Biostrings": "2.78.0",
-                    "r-stringr": "1.6.0",
-                    "r-ggplot2": "4.0.2",
-                    "r-tidyr": "1.3.1",
-                    "r-reshape2": "1.4.4",
-                    "r-scales": "1.4.0"
+                    "dms-fdmcorrect": "0.1.2"
                 },
-                "EXPDESIGN_FITNESS": {
+                "DMSANALYSIS_REFERENCE_TABLES": {
                     "r-base": "4.5.1"
                 },
-                "FASTQC": {
-                    "fastqc": "0.13.0"
-                },
-                "FASTQ_CHECK": {
-                    "fq": "0.12.0"
-                },
-                "FIND_SYNONYMOUS_MUTATION": {
+                "FITNESS_ESTIMATION": {
                     "r-base": "4.5.1",
-                    "r-Biostrings": "2.78.0"
-                },
-                "FITNESS_CALCULATION": {
-                    "r-base": "4.5.1",
-                    "r-Biostrings": "2.78.0"
-                },
-                "FITNESS_HEATMAP": {
-                    "r-base": "4.5.1",
-                    "r-dplyr": "1.1.4",
                     "r-ggplot2": "4.0.2",
-                    "r-methods": "4.5.1",
                     "r-grid": "4.5.1"
                 },
-                "FITNESS_QC": {
-                    "r-base": "4.5.1"
+                "MERGE_ALIGN_COUNT": {
+                    "bwa-mem3": "0.17.0",
+                    "dms_count": "0.2.0",
+                    "htslib": 1.25,
+                    "isa-l": "2.32.1",
+                    "samtools": 1.25,
+                    "vsearch": "2.32.0"
                 },
-                "MERGE_ALIGN": {
-                    "bwa": "0.7.19-r1273",
-                    "samtools": 1.21,
-                    "vsearch": "2.30.0"
+                "PREPARE_REFERENCE": {
+                    "bwa-mem3": "0.17.0",
+                    "gawk": "5.3.1"
                 },
-                "MERGE_COUNTS": {
-                    "r-base": "4.5.1"
+                "RAW_DATA_QC": {
+                    "dms_data_lint": "0.1.0",
+                    "falco": "2.0.4",
+                    "isa-l": "2.32.1"
                 },
                 "RUN_DIMSUM": {
-                    "r-base": "4.4.2",
-                    "DiMSum": 1.4
+                    "r-base": "4.5.1",
+                    "DiMSum": "1.4 (stages 4-5, bin/dimsum_fitness.R)"
                 },
                 "RUN_MUTSCAN": {
                     "r-base": "4.5.1",
-                    "r-mutscan": "1.0.0",
-                    "r-Biostrings": "2.78.0"
-                },
-                "VARIANTCOUNTING": {
-                    "python": "3.12.13",
-                    "pysam": "0.24.0",
-                    "polars": "1.33.1",
-                    "pyarrow": "24.0.0",
-                    "numpy": "2.5.1",
-                    "biopython": 1.87
+                    "r-edgeR": "4.8.2",
+                    "r-limma": "3.66.0",
+                    "r-ggplot2": "4.0.2",
+                    "r-GGally": "2.4.0"
                 },
                 "VARIANT_EFFECT_INSPECTION_TOOL": {
                     "python": "3.12.3",
                     "pandas": "2.2.1",
                     "numpy": "1.26.4"
                 },
-                "VISUALIZATION_COUNTS_HEATMAP": {
-                    "r-base": "4.5.1",
-                    "r-dplyr": "1.1.4",
-                    "r-ggplot2": "4.0.2"
-                },
-                "VISUALIZATION_COUNTS_PER_COV": {
-                    "r-base": "4.5.1",
-                    "r-dplyr": "1.1.4",
-                    "r-ggplot2": "4.0.2"
-                },
                 "VISUALIZATION_ERROR_CORRECTION_REPORT": {
                     "python": "3.12.3",
                     "pandas": "2.2.1",
                     "numpy": "1.26.4"
                 },
-                "VISUALIZATION_GLOBAL_POS_BIASES_COUNTS": {
+                "VISUALIZATION_LIBRARY_QC": {
                     "r-base": "4.5.1",
-                    "r-dplyr": "1.1.4",
-                    "r-ggplot2": "4.0.2",
-                    "r-scales": "1.4.0",
-                    "r-zoo": "1.8.15"
-                },
-                "VISUALIZATION_GLOBAL_POS_BIASES_COV": {
-                    "r-base": "4.5.1",
-                    "r-dplyr": "1.1.4",
-                    "r-ggplot2": "4.0.2",
-                    "r-scales": "1.4.0",
-                    "r-zoo": "1.8.15"
-                },
-                "VISUALIZATION_LOGDIFF": {
-                    "r-base": "4.5.1",
-                    "r-dplyr": "1.1.4",
                     "r-ggplot2": "4.0.2",
                     "r-scales": "1.4.0"
                 },
-                "VISUALIZATION_SEQDEPTH": {
-                    "r-base": "4.5.1",
-                    "r-ggplot2": "4.0.2"
-                },
                 "Workflow": {
-                    "nf-core/deepmutscan": "v1.0.0"
+                    "nf-core/deepmutscan": "v1.1.0"
                 }
             },
             [
                 "deepmutscan_report.html",
-                "fastqc",
-                "fastqc/GID1A_input_1_pe_1_fastqc.html",
-                "fastqc/GID1A_input_1_pe_1_fastqc.zip",
-                "fastqc/GID1A_input_1_pe_2_fastqc.html",
-                "fastqc/GID1A_input_1_pe_2_fastqc.zip",
-                "fastqc/GID1A_input_2_pe_1_fastqc.html",
-                "fastqc/GID1A_input_2_pe_1_fastqc.zip",
-                "fastqc/GID1A_input_2_pe_2_fastqc.html",
-                "fastqc/GID1A_input_2_pe_2_fastqc.zip",
-                "fastqc/GID1A_output_1_pe_1_fastqc.html",
-                "fastqc/GID1A_output_1_pe_1_fastqc.zip",
-                "fastqc/GID1A_output_1_pe_2_fastqc.html",
-                "fastqc/GID1A_output_1_pe_2_fastqc.zip",
-                "fastqc/GID1A_output_2_pe_1_fastqc.html",
-                "fastqc/GID1A_output_2_pe_1_fastqc.zip",
-                "fastqc/GID1A_output_2_pe_2_fastqc.html",
-                "fastqc/GID1A_output_2_pe_2_fastqc.zip",
+                "error_signatures",
+                "error_signatures/GID1A",
+                "error_signatures/GID1A/error_signatures.csv",
+                "error_signatures/GID1A/error_signatures.json",
+                "error_signatures/GID1A/error_spectra.csv",
                 "fitness",
                 "fitness/DiMSum_results",
                 "fitness/DiMSum_results/dimsum_results",
@@ -471,12 +377,17 @@
                 "intermediate_files/bam_files/sorted/GID1A_output_1_pe.sorted.bam.bai",
                 "intermediate_files/bam_files/sorted/GID1A_output_2_pe.sorted.bam",
                 "intermediate_files/bam_files/sorted/GID1A_output_2_pe.sorted.bam.bai",
-                "intermediate_files/bwa",
-                "intermediate_files/bwa/GID1A.amb",
-                "intermediate_files/bwa/GID1A.ann",
-                "intermediate_files/bwa/GID1A.bwt",
-                "intermediate_files/bwa/GID1A.pac",
-                "intermediate_files/bwa/GID1A.sa",
+                "intermediate_files/bwamem3",
+                "intermediate_files/bwamem3/GID1A.uppercase.fasta.amb",
+                "intermediate_files/bwamem3/GID1A.uppercase.fasta.ann",
+                "intermediate_files/bwamem3/GID1A.uppercase.fasta.bwt.2bit.64",
+                "intermediate_files/bwamem3/GID1A.uppercase.fasta.pac",
+                "intermediate_files/false_doubles_pools",
+                "intermediate_files/false_doubles_pools/GID1A",
+                "intermediate_files/false_doubles_pools/GID1A/fdm_kappa_profile.csv",
+                "intermediate_files/false_doubles_pools/GID1A/fdm_prior_fit.csv",
+                "intermediate_files/false_doubles_pools/GID1A/fdm_rates.csv",
+                "intermediate_files/false_doubles_pools/GID1A/fdm_rates_per_library.csv",
                 "intermediate_files/merged_reads",
                 "intermediate_files/merged_reads/GID1A_input_1_pe.vsearch_mergepairs.log",
                 "intermediate_files/merged_reads/GID1A_input_2_pe.vsearch_mergepairs.log",
@@ -486,6 +397,10 @@
                 "intermediate_files/processed_variant_counts",
                 "intermediate_files/processed_variant_counts/GID1A_input_1_pe",
                 "intermediate_files/processed_variant_counts/GID1A_input_1_pe/annotated_variantCounts.csv",
+                "intermediate_files/processed_variant_counts/GID1A_input_1_pe/fdm_distance_profile.csv",
+                "intermediate_files/processed_variant_counts/GID1A_input_1_pe/fdm_evidence.csv",
+                "intermediate_files/processed_variant_counts/GID1A_input_1_pe/fdm_evidence_summary.csv",
+                "intermediate_files/processed_variant_counts/GID1A_input_1_pe/fdm_exposure_by_distance.csv",
                 "intermediate_files/processed_variant_counts/GID1A_input_1_pe/library_completed_variantCounts.csv",
                 "intermediate_files/processed_variant_counts/GID1A_input_1_pe/library_completed_variantCounts_error_corrected.csv",
                 "intermediate_files/processed_variant_counts/GID1A_input_1_pe/seq_error_rate.csv",
@@ -495,6 +410,10 @@
                 "intermediate_files/processed_variant_counts/GID1A_input_1_pe/variantCounts_for_heatmaps_error_corrected.csv",
                 "intermediate_files/processed_variant_counts/GID1A_input_2_pe",
                 "intermediate_files/processed_variant_counts/GID1A_input_2_pe/annotated_variantCounts.csv",
+                "intermediate_files/processed_variant_counts/GID1A_input_2_pe/fdm_distance_profile.csv",
+                "intermediate_files/processed_variant_counts/GID1A_input_2_pe/fdm_evidence.csv",
+                "intermediate_files/processed_variant_counts/GID1A_input_2_pe/fdm_evidence_summary.csv",
+                "intermediate_files/processed_variant_counts/GID1A_input_2_pe/fdm_exposure_by_distance.csv",
                 "intermediate_files/processed_variant_counts/GID1A_input_2_pe/library_completed_variantCounts.csv",
                 "intermediate_files/processed_variant_counts/GID1A_input_2_pe/library_completed_variantCounts_error_corrected.csv",
                 "intermediate_files/processed_variant_counts/GID1A_input_2_pe/seq_error_rate.csv",
@@ -504,6 +423,10 @@
                 "intermediate_files/processed_variant_counts/GID1A_input_2_pe/variantCounts_for_heatmaps_error_corrected.csv",
                 "intermediate_files/processed_variant_counts/GID1A_output_1_pe",
                 "intermediate_files/processed_variant_counts/GID1A_output_1_pe/annotated_variantCounts.csv",
+                "intermediate_files/processed_variant_counts/GID1A_output_1_pe/fdm_distance_profile.csv",
+                "intermediate_files/processed_variant_counts/GID1A_output_1_pe/fdm_evidence.csv",
+                "intermediate_files/processed_variant_counts/GID1A_output_1_pe/fdm_evidence_summary.csv",
+                "intermediate_files/processed_variant_counts/GID1A_output_1_pe/fdm_exposure_by_distance.csv",
                 "intermediate_files/processed_variant_counts/GID1A_output_1_pe/library_completed_variantCounts.csv",
                 "intermediate_files/processed_variant_counts/GID1A_output_1_pe/library_completed_variantCounts_error_corrected.csv",
                 "intermediate_files/processed_variant_counts/GID1A_output_1_pe/seq_error_rate.csv",
@@ -513,6 +436,10 @@
                 "intermediate_files/processed_variant_counts/GID1A_output_1_pe/variantCounts_for_heatmaps_error_corrected.csv",
                 "intermediate_files/processed_variant_counts/GID1A_output_2_pe",
                 "intermediate_files/processed_variant_counts/GID1A_output_2_pe/annotated_variantCounts.csv",
+                "intermediate_files/processed_variant_counts/GID1A_output_2_pe/fdm_distance_profile.csv",
+                "intermediate_files/processed_variant_counts/GID1A_output_2_pe/fdm_evidence.csv",
+                "intermediate_files/processed_variant_counts/GID1A_output_2_pe/fdm_evidence_summary.csv",
+                "intermediate_files/processed_variant_counts/GID1A_output_2_pe/fdm_exposure_by_distance.csv",
                 "intermediate_files/processed_variant_counts/GID1A_output_2_pe/library_completed_variantCounts.csv",
                 "intermediate_files/processed_variant_counts/GID1A_output_2_pe/library_completed_variantCounts_error_corrected.csv",
                 "intermediate_files/processed_variant_counts/GID1A_output_2_pe/seq_error_rate.csv",
@@ -577,17 +504,17 @@
                 "library_QC/error_correction_report.html",
                 "multiqc",
                 "multiqc/multiqc_data",
-                "multiqc/multiqc_data/fastqc-status-check-heatmap.txt",
-                "multiqc/multiqc_data/fastqc_adapter_content_plot.txt",
-                "multiqc/multiqc_data/fastqc_overrepresented_sequences_plot.txt",
-                "multiqc/multiqc_data/fastqc_per_base_n_content_plot.txt",
-                "multiqc/multiqc_data/fastqc_per_base_sequence_quality_plot.txt",
-                "multiqc/multiqc_data/fastqc_per_sequence_gc_content_plot_Counts.txt",
-                "multiqc/multiqc_data/fastqc_per_sequence_gc_content_plot_Percentages.txt",
-                "multiqc/multiqc_data/fastqc_per_sequence_quality_scores_plot.txt",
-                "multiqc/multiqc_data/fastqc_sequence_counts_plot.txt",
-                "multiqc/multiqc_data/fastqc_sequence_duplication_levels_plot.txt",
-                "multiqc/multiqc_data/fastqc_top_overrepresented_sequences_table.txt",
+                "multiqc/multiqc_data/falco-status-check-heatmap.txt",
+                "multiqc/multiqc_data/falco_adapter_content_plot.txt",
+                "multiqc/multiqc_data/falco_overrepresented_sequences_plot.txt",
+                "multiqc/multiqc_data/falco_per_base_n_content_plot.txt",
+                "multiqc/multiqc_data/falco_per_base_sequence_quality_plot.txt",
+                "multiqc/multiqc_data/falco_per_sequence_gc_content_plot_Counts.txt",
+                "multiqc/multiqc_data/falco_per_sequence_gc_content_plot_Percentages.txt",
+                "multiqc/multiqc_data/falco_per_sequence_quality_scores_plot.txt",
+                "multiqc/multiqc_data/falco_sequence_counts_plot.txt",
+                "multiqc/multiqc_data/falco_sequence_duplication_levels_plot.txt",
+                "multiqc/multiqc_data/falco_top_overrepresented_sequences_table.txt",
                 "multiqc/multiqc_data/llms-full.txt",
                 "multiqc/multiqc_data/multiqc.log",
                 "multiqc/multiqc_data/multiqc.parquet",
@@ -600,189 +527,217 @@
                 "multiqc/multiqc_report.html",
                 "pipeline_info",
                 "pipeline_info/nf_core_deepmutscan_software_mqc_versions.yml",
+                "raw_data_qc",
+                "raw_data_qc/GID1A_input_1_pe_1_falco_report.html",
+                "raw_data_qc/GID1A_input_1_pe_1_falco_summary.txt",
+                "raw_data_qc/GID1A_input_1_pe_1_fastqc_data.txt",
+                "raw_data_qc/GID1A_input_1_pe_2_falco_report.html",
+                "raw_data_qc/GID1A_input_1_pe_2_falco_summary.txt",
+                "raw_data_qc/GID1A_input_1_pe_2_fastqc_data.txt",
+                "raw_data_qc/GID1A_input_2_pe_1_falco_report.html",
+                "raw_data_qc/GID1A_input_2_pe_1_falco_summary.txt",
+                "raw_data_qc/GID1A_input_2_pe_1_fastqc_data.txt",
+                "raw_data_qc/GID1A_input_2_pe_2_falco_report.html",
+                "raw_data_qc/GID1A_input_2_pe_2_falco_summary.txt",
+                "raw_data_qc/GID1A_input_2_pe_2_fastqc_data.txt",
+                "raw_data_qc/GID1A_output_1_pe_1_falco_report.html",
+                "raw_data_qc/GID1A_output_1_pe_1_falco_summary.txt",
+                "raw_data_qc/GID1A_output_1_pe_1_fastqc_data.txt",
+                "raw_data_qc/GID1A_output_1_pe_2_falco_report.html",
+                "raw_data_qc/GID1A_output_1_pe_2_falco_summary.txt",
+                "raw_data_qc/GID1A_output_1_pe_2_fastqc_data.txt",
+                "raw_data_qc/GID1A_output_2_pe_1_falco_report.html",
+                "raw_data_qc/GID1A_output_2_pe_1_falco_summary.txt",
+                "raw_data_qc/GID1A_output_2_pe_1_fastqc_data.txt",
+                "raw_data_qc/GID1A_output_2_pe_2_falco_report.html",
+                "raw_data_qc/GID1A_output_2_pe_2_falco_summary.txt",
+                "raw_data_qc/GID1A_output_2_pe_2_fastqc_data.txt",
                 "variant_effect_inspection_tool",
                 "variant_effect_inspection_tool/structure_data.json",
                 "variant_effect_inspection_tool/variant_effect_inspection_tool.html"
             ],
             [
+                "error_signatures.csv:md5,9218fbca4ee60cfbaae14b296019e1c2",
+                "error_signatures.json:md5,28eec9904d0618cc1b587a4623f5c410",
+                "error_spectra.csv:md5,f9057a5870869df39704bf29e94603b6",
                 "fitness_doubles.txt:md5,68b329da9893e34099c7d8ad5cb9c940",
-                "fitness_singles.txt:md5,ed7c604f48ad688df81dba0a700df372",
-                "fitness_singles_MaveDB.csv:md5,1a73e67d2fa064c250514fdf33790b49",
-                "fitness_wildtype.txt:md5,06ea4401cebe9aa60a6c9c0c695382f2",
-                "report.Rmd:md5,a19acae87f16d0059c6699bc1e818d95",
+                "fitness_singles.txt:md5,0bc864da014d266b7a1470982fa32fa1",
+                "fitness_singles_MaveDB.csv:md5,f98f6dd1db59217431cc9b018165b661",
+                "fitness_wildtype.txt:md5,9739c293a0570888d00aafd47fed87bd",
+                "report.Rmd:md5,84c965c6cf57ea58441c4e9091bbd8d1",
                 "experimentalDesign.tsv:md5,f95dea4a3e6cf7e206e789a96e502604",
                 "synonymous_wt.txt:md5,bb94c5975185b80f8d63acebfbf4a0da",
                 "aa_seq.txt:md5,421287586f566191f7da4a7aad7d24a8",
-                "GID1A_input_1_pe.sorted.bam:md5,f6f70f175a259b51118211e9ecdc448a",
-                "GID1A_input_1_pe.sorted.bam.bai:md5,7849e651aa7acf5f7115cecc363543d4",
-                "GID1A_input_2_pe.sorted.bam:md5,f4b104add46667fbb4bbde9b133cf85f",
-                "GID1A_input_2_pe.sorted.bam.bai:md5,7a0ade1ca56fe93360b47dcfae9320d4",
-                "GID1A_output_1_pe.sorted.bam:md5,5ef977bce382cc482d5e54caf8bbf0a9",
-                "GID1A_output_1_pe.sorted.bam.bai:md5,07f22ae72d17d4520a356224802c3be8",
-                "GID1A_output_2_pe.sorted.bam:md5,f6533b6b830870b3b580e92270086bd3",
-                "GID1A_output_2_pe.sorted.bam.bai:md5,88058222a6b68257119a51f073fe5d5e",
-                "GID1A.amb:md5,383ef17f6abb846ab669ebac30f5659b",
-                "GID1A.ann:md5,30c4a2204f9166d9594c790e0ca58793",
-                "GID1A.bwt:md5,120149e0239465625c2dd20a171701fd",
-                "GID1A.pac:md5,104f743d81d39b2527b5ae52db26654c",
-                "GID1A.sa:md5,1f697dcb3fedd2f3f29642598bdd795b",
+                "GID1A_input_1_pe.sorted.bam:md5,abfbe4226d7253edc253d4ca8332e24f",
+                "GID1A_input_1_pe.sorted.bam.bai:md5,625c346d7717750be39ee45166979e03",
+                "GID1A_input_2_pe.sorted.bam:md5,4c08b16af61b2b87f38b89eae172d496",
+                "GID1A_input_2_pe.sorted.bam.bai:md5,523ffe2bdfae436626170ff06f62c3bf",
+                "GID1A_output_1_pe.sorted.bam:md5,a20ff4fd1bd00adcef3e492438092e27",
+                "GID1A_output_1_pe.sorted.bam.bai:md5,d4f8a95d8913755701790d6ea9507836",
+                "GID1A_output_2_pe.sorted.bam:md5,107f64a16c9f13d0451d94a1f29595fd",
+                "GID1A_output_2_pe.sorted.bam.bai:md5,465a36cb7934c9ab0296c2d6d65a74ea",
+                "GID1A.uppercase.fasta.amb:md5,383ef17f6abb846ab669ebac30f5659b",
+                "GID1A.uppercase.fasta.ann:md5,30c4a2204f9166d9594c790e0ca58793",
+                "GID1A.uppercase.fasta.bwt.2bit.64:md5,9dffdbe159c10d2c22af7cae3ab22ec3",
+                "GID1A.uppercase.fasta.pac:md5,104f743d81d39b2527b5ae52db26654c",
+                "fdm_kappa_profile.csv:md5,21239dbaa73626b6fb28ce04d30a06bd",
+                "fdm_prior_fit.csv:md5,1f1126e88584359315e5acde929c0f34",
+                "fdm_rates.csv:md5,98bb47649c9908e48ea3965ac51f27f4",
+                "fdm_rates_per_library.csv:md5,e141fe7e71b828ad2c335477c5a29ec0",
                 "GID1A_input_1_pe.vsearch_mergepairs.log:md5,51c035ba4bcda5576d6e18c56b48a58d",
                 "GID1A_input_2_pe.vsearch_mergepairs.log:md5,0e46e95d1b785d0e960d4dbf3e708ab6",
                 "GID1A_output_1_pe.vsearch_mergepairs.log:md5,48324c59dc485dacd915b56f41df3c3f",
                 "GID1A_output_2_pe.vsearch_mergepairs.log:md5,524984565b8bf5b0d1b8621093586c9c",
                 "possible_mutations.csv:md5,9ce59fe91b726b1d88587a13fa899567",
-                "seq_error_rate.csv:md5,d7d3571ba837e324e3dca80aa2fd5516",
-                "variantCounts_for_heatmaps.csv:md5,3289d2dda00fab39d5fad7936215525b",
-                "variantCounts_for_heatmaps_error_corrected.csv:md5,387562e5973ba38e901e9f0c5686ac9e",
-                "seq_error_rate.csv:md5,982734f71a494fb8e949f6cee3355dcb",
-                "variantCounts_for_heatmaps.csv:md5,336c502a6e2af0fd2b45984854429155",
-                "variantCounts_for_heatmaps_error_corrected.csv:md5,3ffb19823e905f68bb316eb83f2249dd",
-                "seq_error_rate.csv:md5,59ebb7f31d3d7dc579f9ad60e5b876da",
-                "variantCounts_for_heatmaps.csv:md5,4879ed667a10ca7c736ea2545818dc5c",
-                "variantCounts_for_heatmaps_error_corrected.csv:md5,f2baf9d2abe3c5216123e065638d23f9",
-                "seq_error_rate.csv:md5,dc457ab10adffc25f3cd906cb11d2446",
-                "variantCounts_for_heatmaps.csv:md5,15160acc57acbb0a7a3c9bc2ade6933f",
-                "variantCounts_for_heatmaps_error_corrected.csv:md5,22619b311060c21a2da5daa60ff89ac4",
-                "GID1A_input_1_pe.variant_counts.tsv:md5,88c7ec57c87392c8e4035a9f11546eee",
-                "variant_counts_columns.tsv:md5,c94801255a553ce5ff4a00d3170f6768",
-                "GID1A_input_2_pe.variant_counts.tsv:md5,3bcde582934457db6a85ac8505a64593",
-                "variant_counts_columns.tsv:md5,c94801255a553ce5ff4a00d3170f6768",
-                "GID1A_output_1_pe.variant_counts.tsv:md5,2809cac79b67eea742ee5836bfc664f8",
-                "variant_counts_columns.tsv:md5,c94801255a553ce5ff4a00d3170f6768",
-                "GID1A_output_2_pe.variant_counts.tsv:md5,3a32172e359f551fdf0e6e540de7d08a",
-                "variant_counts_columns.tsv:md5,c94801255a553ce5ff4a00d3170f6768",
-                "seqdepth_curve.csv:md5,e95a1e6202eebe37d9ce2726cbf2772f",
-                "seqdepth_curve.csv:md5,ec9e31138246bf733535d84f759c2e6e",
-                "seqdepth_curve.csv:md5,1889d2bf939feaf2e31cc9db170fe93b",
-                "seqdepth_curve.csv:md5,b1fedbf390be7a8d41db661df76eab6d",
-                "error_correction_report.html:md5,37e34626669a98586831575a135baf50",
-                "fastqc-status-check-heatmap.txt:md5,58a9580c11af4210b1af65753383e120",
-                "fastqc_adapter_content_plot.txt:md5,2990ad34b6fa29151dd4b9a38828afbe",
-                "fastqc_overrepresented_sequences_plot.txt:md5,bd15a88aec7c1a85fe798b8a2d9cac77",
-                "fastqc_per_base_n_content_plot.txt:md5,6af419871cdec77149cf013b72e82417",
-                "fastqc_per_base_sequence_quality_plot.txt:md5,460b8e65cf8d58087b3143ba78b30e17",
-                "fastqc_per_sequence_gc_content_plot_Counts.txt:md5,7f1eacaa19e912e18a4419b23e749e3a",
-                "fastqc_per_sequence_gc_content_plot_Percentages.txt:md5,0e405d9394ae8aeaa6ae162e18f7c195",
-                "fastqc_per_sequence_quality_scores_plot.txt:md5,5d1ee338c146901ca9f1690f7ee47200",
-                "fastqc_sequence_counts_plot.txt:md5,8b438078b7f3475b6ce659cc4b8dca11",
-                "fastqc_sequence_duplication_levels_plot.txt:md5,a0839f96103959fd7265cbb986e2724a",
+                "fdm_distance_profile.csv:md5,4cc08c2acae739c6c30b5b9f7f5025d5",
+                "fdm_evidence.csv:md5,d7815044bcd56b1b38ffd01be3efa55b",
+                "fdm_exposure_by_distance.csv:md5,72cde80a123523ec83d51b95c3ad0cc2",
+                "seq_error_rate.csv:md5,6782b49eae31f11a7a860f6913c90566",
+                "variantCounts_for_heatmaps.csv:md5,f861b28e77c7c423c853a8fd1a666673",
+                "variantCounts_for_heatmaps_error_corrected.csv:md5,f861b28e77c7c423c853a8fd1a666673",
+                "fdm_distance_profile.csv:md5,fd1ae1133992e18d5d255b4625639fa4",
+                "fdm_evidence.csv:md5,9fdeb2480caa9960e77f7142f3c64c8f",
+                "fdm_exposure_by_distance.csv:md5,47393c0a426969e0feaa12e6d907595c",
+                "seq_error_rate.csv:md5,14c613e2dc698ecd652c3e6f22f1870a",
+                "variantCounts_for_heatmaps.csv:md5,b417bb9e33352a09fe881bc861f69f8b",
+                "variantCounts_for_heatmaps_error_corrected.csv:md5,b417bb9e33352a09fe881bc861f69f8b",
+                "fdm_distance_profile.csv:md5,8ed55386b7e6005d663f426be55624c9",
+                "fdm_evidence.csv:md5,05c6f2d84e78c69d0a1b6dffe0b995e8",
+                "fdm_exposure_by_distance.csv:md5,12435580f4f2b49810100065bc66fa7d",
+                "seq_error_rate.csv:md5,cb6495fdaf1bc57cab4bdb3e7d074d7f",
+                "variantCounts_for_heatmaps.csv:md5,e50bb974389b857c7495f123061b954f",
+                "variantCounts_for_heatmaps_error_corrected.csv:md5,e50bb974389b857c7495f123061b954f",
+                "fdm_distance_profile.csv:md5,212623bd97fae6043907f9a68684bb98",
+                "fdm_evidence.csv:md5,14c3a6af387267e2de5c87d8478d7513",
+                "fdm_exposure_by_distance.csv:md5,182fa9e551e0bf7b11a6d533f75e271d",
+                "seq_error_rate.csv:md5,8d7c9df4c8dc4376431e49c42cf859c0",
+                "variantCounts_for_heatmaps.csv:md5,de5a1676af6047ea0c607df3d6cf0f9d",
+                "variantCounts_for_heatmaps_error_corrected.csv:md5,de5a1676af6047ea0c607df3d6cf0f9d",
+                "GID1A_input_1_pe.variant_counts.tsv:md5,c33b1955bc2ee6372ca711d4ae5b1bce",
+                "variant_counts_columns.tsv:md5,f46f6f940c4db037263984d27c10000d",
+                "GID1A_input_2_pe.variant_counts.tsv:md5,65f64c151196b0685fc8cd6020902c5f",
+                "variant_counts_columns.tsv:md5,f46f6f940c4db037263984d27c10000d",
+                "GID1A_output_1_pe.variant_counts.tsv:md5,07c0f0643a220ea7acd458eed4e98dea",
+                "variant_counts_columns.tsv:md5,f46f6f940c4db037263984d27c10000d",
+                "GID1A_output_2_pe.variant_counts.tsv:md5,0aefaa04054b3553394aeb18866cc8c2",
+                "variant_counts_columns.tsv:md5,f46f6f940c4db037263984d27c10000d",
+                "seqdepth_curve.csv:md5,a716cdcb30cf1604a29e3de674ac1178",
+                "seqdepth_curve.csv:md5,7425770d7d609e0b48aabacad2bfa222",
+                "seqdepth_curve.csv:md5,4dc8093615abe42e787ae5f13df7cad9",
+                "seqdepth_curve.csv:md5,e05238155fffc40812b36ac143f3bc76",
+                "falco-status-check-heatmap.txt:md5,58a9580c11af4210b1af65753383e120",
+                "falco_adapter_content_plot.txt:md5,db702ec55dec776470786db449dfdc2e",
+                "falco_overrepresented_sequences_plot.txt:md5,c24e3d0c49bbf7188753858a6c1e759b",
+                "falco_per_base_n_content_plot.txt:md5,2123cc1655f3b51479c6573da8605230",
+                "falco_per_base_sequence_quality_plot.txt:md5,0b20984d45be4d0239d7a405b21b3ffb",
+                "falco_per_sequence_gc_content_plot_Counts.txt:md5,a3ff2661b93c7fa92735c1dc317a78bb",
+                "falco_per_sequence_gc_content_plot_Percentages.txt:md5,23714cccff5bfe33a0b6804a03eb9ac2",
+                "falco_per_sequence_quality_scores_plot.txt:md5,5d1ee338c146901ca9f1690f7ee47200",
+                "falco_sequence_counts_plot.txt:md5,8b438078b7f3475b6ce659cc4b8dca11",
+                "falco_sequence_duplication_levels_plot.txt:md5,58810cc29fa34ed196a756a7c19a1315",
                 "multiqc_citations.txt:md5,4c806e63a283ec1b7e78cdae3a923d4f",
-                "multiqc_fastqc.txt:md5,5eee3e766f3e598e0aec50309aee075d",
-                "multiqc_general_stats.txt:md5,7c2fd44ded06835128a208d3365aa23b"
+                "multiqc_fastqc.txt:md5,9722ba20a808b49f32f47f710100abb0",
+                "multiqc_general_stats.txt:md5,fe325e06542895afb8c953b0ce41dcac",
+                "GID1A_input_1_pe_1_falco_summary.txt:md5,6e107d08d00095193be79eea4f01730e",
+                "GID1A_input_1_pe_1_fastqc_data.txt:md5,13af962b962067991e5293f26db7d4c5",
+                "GID1A_input_1_pe_2_falco_summary.txt:md5,a580f7072e1d266c9279cbf93da251e1",
+                "GID1A_input_1_pe_2_fastqc_data.txt:md5,6217d50e2efa1b4659061460827f789b",
+                "GID1A_input_2_pe_1_falco_summary.txt:md5,a24fe1e7d2d6edbb2b48a8b00f4ce558",
+                "GID1A_input_2_pe_1_fastqc_data.txt:md5,a11d5fbfc2d4a895e6f3290fa3646e94",
+                "GID1A_input_2_pe_2_falco_summary.txt:md5,e9ae9f1885587f05f1546430da1cf59a",
+                "GID1A_input_2_pe_2_fastqc_data.txt:md5,29d967834ccb2b22de3c13bd13996f1d",
+                "GID1A_output_1_pe_1_falco_summary.txt:md5,82c260737459853cc238a05afec8e433",
+                "GID1A_output_1_pe_1_fastqc_data.txt:md5,d6fd03c9d1244658537792a87ff04c59",
+                "GID1A_output_1_pe_2_falco_summary.txt:md5,e9e60ae5032607d07a44523af0c407f6",
+                "GID1A_output_1_pe_2_fastqc_data.txt:md5,a0dfe68043d31a1e81e84924f802e662",
+                "GID1A_output_2_pe_1_falco_summary.txt:md5,598a2b4037e9810e9c99a7993058847b",
+                "GID1A_output_2_pe_1_fastqc_data.txt:md5,260d25b7194325a34af27c4401c4d676",
+                "GID1A_output_2_pe_2_falco_summary.txt:md5,f4dd810adc2e305f326404a00f3aefab",
+                "GID1A_output_2_pe_2_fastqc_data.txt:md5,ba6df13181d8bc57cf9f0535a44cb632"
             ],
             {
-                "edger_rowCount": 732,
-                "limma_rowCount": 732
+                "edger_rowCount": 792,
+                "limma_rowCount": 792
             }
         ],
-        "timestamp": "2026-11-06T19:29:16.39125",
+        "timestamp": "2026-12-06T21:26:19.886773",
         "meta": {
             "nf-test": "0.9.4",
-            "nextflow": "25.10.4"
+            "nextflow": "26.10.0"
         }
     },
     "-profile test -stub": {
         "content": [
             {
-                "BWA_INDEX": {
-                    "bwa": "0.7.19-r1273"
+                "DMSANALYSIS_ERROR_SIGNATURES": {
+                    "python": "0.0.0",
+                    "pandas": "0.0.0",
+                    "numpy": "0.0.0"
                 },
-                "COUNTS_TO_FITNESS": {
-                    "stub-version": "0.0.0"
-                },
-                "DMSANALYSIS_AASEQ": {
-                    "stub-version": "0.0.0"
-                },
-                "DMSANALYSIS_ERROR_CORRECTION_FALSE_DOUBLES": {
-                    "stub-version": "0.0.0"
-                },
-                "DMSANALYSIS_POSSIBLE_MUTATIONS": {
-                    "stub-version": "0.0.0"
+                "DMSANALYSIS_FDM_ESTIMATE": {
+                    "r-base": "0.0.0",
+                    "dms-fdmcorrect": "0.0.0"
                 },
                 "DMSANALYSIS_PROCESS_VARIANT_COUNTS": {
                     "stub-version": "0.0.0"
                 },
-                "EXPDESIGN_FITNESS": {
+                "DMSANALYSIS_REFERENCE_TABLES": {
                     "r-base": "0.0.0"
                 },
-                "FASTQC": {
-                    "fastqc": "0.13.0"
+                "FITNESS_ESTIMATION": {
+                    "r-base": "0.0.0",
+                    "r-ggplot2": "0.0.0"
                 },
-                "FASTQ_CHECK": {
-                    "fq": "0.12.0"
+                "MERGE_ALIGN_COUNT": {
+                    "bwa-mem3": "0.17.0",
+                    "dms_count": "0.2.0",
+                    "htslib": 1.25,
+                    "isa-l": "2.32.1",
+                    "samtools": 1.25,
+                    "vsearch": "2.32.0"
                 },
-                "FIND_SYNONYMOUS_MUTATION": {
-                    "r-base": "0.0.0"
+                "PREPARE_REFERENCE": {
+                    "bwa-mem3": "0.17.0",
+                    "gawk": "5.3.1"
                 },
-                "FITNESS_CALCULATION": {
-                    "stub-version": "0.0.0"
-                },
-                "FITNESS_HEATMAP": {
-                    "stub-version": "0.0.0"
-                },
-                "FITNESS_QC": {
-                    "stub-version": "0.0.0"
-                },
-                "MERGE_ALIGN": {
-                    "bwa": "0.7.19-r1273",
-                    "samtools": 1.21,
-                    "vsearch": "2.30.0"
-                },
-                "MERGE_COUNTS": {
-                    "r-base": "0.0.0"
+                "RAW_DATA_QC": {
+                    "dms_data_lint": "0.1.0",
+                    "falco": "2.0.4",
+                    "isa-l": "2.32.1"
                 },
                 "RUN_DIMSUM": {
                     "r-base": "0.0.0",
                     "DiMSum": "0.0.0"
                 },
                 "RUN_MUTSCAN": {
-                    "r-base": "0.0.0"
-                },
-                "VARIANTCOUNTING": {
-                    "variantcounting": "stub"
+                    "r-base": "0.0.0",
+                    "r-edgeR": "0.0.0",
+                    "r-limma": "0.0.0"
                 },
                 "VARIANT_EFFECT_INSPECTION_TOOL": {
                     "python": "0.0.0",
                     "pandas": "0.0.0"
                 },
-                "VISUALIZATION_COUNTS_HEATMAP": {
-                    "stub-version": "0.0.0"
-                },
-                "VISUALIZATION_COUNTS_PER_COV": {
-                    "stub-version": "0.0.0"
-                },
                 "VISUALIZATION_ERROR_CORRECTION_REPORT": {
                     "python": "0.0.0",
                     "pandas": "0.0.0"
                 },
-                "VISUALIZATION_GLOBAL_POS_BIASES_COUNTS": {
-                    "stub-version": "0.0.0"
-                },
-                "VISUALIZATION_GLOBAL_POS_BIASES_COV": {
-                    "stub-version": "0.0.0"
-                },
-                "VISUALIZATION_LOGDIFF": {
-                    "stub-version": "0.0.0"
-                },
-                "VISUALIZATION_SEQDEPTH": {
+                "VISUALIZATION_LIBRARY_QC": {
                     "r-base": "0.0.0",
-                    "r-ggplot2": "0.0.0"
+                    "r-ggplot2": "0.0.0",
+                    "r-scales": "0.0.0"
                 },
                 "Workflow": {
-                    "nf-core/deepmutscan": "v1.0.0"
+                    "nf-core/deepmutscan": "v1.1.0"
                 }
             },
             [
                 "deepmutscan_report.html",
-                "fastqc",
-                "fastqc/GID1A_input_1_pe.html",
-                "fastqc/GID1A_input_1_pe.zip",
-                "fastqc/GID1A_input_2_pe.html",
-                "fastqc/GID1A_input_2_pe.zip",
-                "fastqc/GID1A_output_1_pe.html",
-                "fastqc/GID1A_output_1_pe.zip",
-                "fastqc/GID1A_output_2_pe.html",
-                "fastqc/GID1A_output_2_pe.zip",
+                "error_signatures",
+                "error_signatures/GID1A",
+                "error_signatures/GID1A/error_signatures.csv",
+                "error_signatures/GID1A/error_signatures.json",
+                "error_signatures/GID1A/error_spectra.csv",
                 "fitness",
                 "fitness/DiMSum_results",
                 "fitness/DiMSum_results/dimsum_results",
@@ -816,12 +771,17 @@
                 "intermediate_files/bam_files/sorted/GID1A_output_1_pe.sorted.bam.bai",
                 "intermediate_files/bam_files/sorted/GID1A_output_2_pe.sorted.bam",
                 "intermediate_files/bam_files/sorted/GID1A_output_2_pe.sorted.bam.bai",
-                "intermediate_files/bwa",
-                "intermediate_files/bwa/GID1A.amb",
-                "intermediate_files/bwa/GID1A.ann",
-                "intermediate_files/bwa/GID1A.bwt",
-                "intermediate_files/bwa/GID1A.pac",
-                "intermediate_files/bwa/GID1A.sa",
+                "intermediate_files/bwamem3",
+                "intermediate_files/bwamem3/GID1A.uppercase.fasta.amb",
+                "intermediate_files/bwamem3/GID1A.uppercase.fasta.ann",
+                "intermediate_files/bwamem3/GID1A.uppercase.fasta.bwt.2bit.64",
+                "intermediate_files/bwamem3/GID1A.uppercase.fasta.pac",
+                "intermediate_files/false_doubles_pools",
+                "intermediate_files/false_doubles_pools/GID1A",
+                "intermediate_files/false_doubles_pools/GID1A/fdm_kappa_profile.csv",
+                "intermediate_files/false_doubles_pools/GID1A/fdm_prior_fit.csv",
+                "intermediate_files/false_doubles_pools/GID1A/fdm_rates.csv",
+                "intermediate_files/false_doubles_pools/GID1A/fdm_rates_per_library.csv",
                 "intermediate_files/merged_reads",
                 "intermediate_files/merged_reads/GID1A_input_1_pe.vsearch_mergepairs.log",
                 "intermediate_files/merged_reads/GID1A_input_2_pe.vsearch_mergepairs.log",
@@ -831,6 +791,10 @@
                 "intermediate_files/processed_variant_counts",
                 "intermediate_files/processed_variant_counts/GID1A_input_1_pe",
                 "intermediate_files/processed_variant_counts/GID1A_input_1_pe/annotated_variantCounts.csv",
+                "intermediate_files/processed_variant_counts/GID1A_input_1_pe/fdm_distance_profile.csv",
+                "intermediate_files/processed_variant_counts/GID1A_input_1_pe/fdm_evidence.csv",
+                "intermediate_files/processed_variant_counts/GID1A_input_1_pe/fdm_evidence_summary.csv",
+                "intermediate_files/processed_variant_counts/GID1A_input_1_pe/fdm_exposure_by_distance.csv",
                 "intermediate_files/processed_variant_counts/GID1A_input_1_pe/library_completed_variantCounts.csv",
                 "intermediate_files/processed_variant_counts/GID1A_input_1_pe/library_completed_variantCounts_error_corrected.csv",
                 "intermediate_files/processed_variant_counts/GID1A_input_1_pe/seq_error_rate.csv",
@@ -840,6 +804,10 @@
                 "intermediate_files/processed_variant_counts/GID1A_input_1_pe/variantCounts_for_heatmaps_error_corrected.csv",
                 "intermediate_files/processed_variant_counts/GID1A_input_2_pe",
                 "intermediate_files/processed_variant_counts/GID1A_input_2_pe/annotated_variantCounts.csv",
+                "intermediate_files/processed_variant_counts/GID1A_input_2_pe/fdm_distance_profile.csv",
+                "intermediate_files/processed_variant_counts/GID1A_input_2_pe/fdm_evidence.csv",
+                "intermediate_files/processed_variant_counts/GID1A_input_2_pe/fdm_evidence_summary.csv",
+                "intermediate_files/processed_variant_counts/GID1A_input_2_pe/fdm_exposure_by_distance.csv",
                 "intermediate_files/processed_variant_counts/GID1A_input_2_pe/library_completed_variantCounts.csv",
                 "intermediate_files/processed_variant_counts/GID1A_input_2_pe/library_completed_variantCounts_error_corrected.csv",
                 "intermediate_files/processed_variant_counts/GID1A_input_2_pe/seq_error_rate.csv",
@@ -849,6 +817,10 @@
                 "intermediate_files/processed_variant_counts/GID1A_input_2_pe/variantCounts_for_heatmaps_error_corrected.csv",
                 "intermediate_files/processed_variant_counts/GID1A_output_1_pe",
                 "intermediate_files/processed_variant_counts/GID1A_output_1_pe/annotated_variantCounts.csv",
+                "intermediate_files/processed_variant_counts/GID1A_output_1_pe/fdm_distance_profile.csv",
+                "intermediate_files/processed_variant_counts/GID1A_output_1_pe/fdm_evidence.csv",
+                "intermediate_files/processed_variant_counts/GID1A_output_1_pe/fdm_evidence_summary.csv",
+                "intermediate_files/processed_variant_counts/GID1A_output_1_pe/fdm_exposure_by_distance.csv",
                 "intermediate_files/processed_variant_counts/GID1A_output_1_pe/library_completed_variantCounts.csv",
                 "intermediate_files/processed_variant_counts/GID1A_output_1_pe/library_completed_variantCounts_error_corrected.csv",
                 "intermediate_files/processed_variant_counts/GID1A_output_1_pe/seq_error_rate.csv",
@@ -858,6 +830,10 @@
                 "intermediate_files/processed_variant_counts/GID1A_output_1_pe/variantCounts_for_heatmaps_error_corrected.csv",
                 "intermediate_files/processed_variant_counts/GID1A_output_2_pe",
                 "intermediate_files/processed_variant_counts/GID1A_output_2_pe/annotated_variantCounts.csv",
+                "intermediate_files/processed_variant_counts/GID1A_output_2_pe/fdm_distance_profile.csv",
+                "intermediate_files/processed_variant_counts/GID1A_output_2_pe/fdm_evidence.csv",
+                "intermediate_files/processed_variant_counts/GID1A_output_2_pe/fdm_evidence_summary.csv",
+                "intermediate_files/processed_variant_counts/GID1A_output_2_pe/fdm_exposure_by_distance.csv",
                 "intermediate_files/processed_variant_counts/GID1A_output_2_pe/library_completed_variantCounts.csv",
                 "intermediate_files/processed_variant_counts/GID1A_output_2_pe/library_completed_variantCounts_error_corrected.csv",
                 "intermediate_files/processed_variant_counts/GID1A_output_2_pe/seq_error_rate.csv",
@@ -926,15 +902,40 @@
                 "multiqc/multiqc_report.html",
                 "pipeline_info",
                 "pipeline_info/nf_core_deepmutscan_software_mqc_versions.yml",
+                "raw_data_qc",
+                "raw_data_qc/GID1A_input_1_pe_1_falco_report.html",
+                "raw_data_qc/GID1A_input_1_pe_1_falco_summary.txt",
+                "raw_data_qc/GID1A_input_1_pe_1_fastqc_data.txt",
+                "raw_data_qc/GID1A_input_1_pe_2_falco_report.html",
+                "raw_data_qc/GID1A_input_1_pe_2_falco_summary.txt",
+                "raw_data_qc/GID1A_input_1_pe_2_fastqc_data.txt",
+                "raw_data_qc/GID1A_input_2_pe_1_falco_report.html",
+                "raw_data_qc/GID1A_input_2_pe_1_falco_summary.txt",
+                "raw_data_qc/GID1A_input_2_pe_1_fastqc_data.txt",
+                "raw_data_qc/GID1A_input_2_pe_2_falco_report.html",
+                "raw_data_qc/GID1A_input_2_pe_2_falco_summary.txt",
+                "raw_data_qc/GID1A_input_2_pe_2_fastqc_data.txt",
+                "raw_data_qc/GID1A_output_1_pe_1_falco_report.html",
+                "raw_data_qc/GID1A_output_1_pe_1_falco_summary.txt",
+                "raw_data_qc/GID1A_output_1_pe_1_fastqc_data.txt",
+                "raw_data_qc/GID1A_output_1_pe_2_falco_report.html",
+                "raw_data_qc/GID1A_output_1_pe_2_falco_summary.txt",
+                "raw_data_qc/GID1A_output_1_pe_2_fastqc_data.txt",
+                "raw_data_qc/GID1A_output_2_pe_1_falco_report.html",
+                "raw_data_qc/GID1A_output_2_pe_1_falco_summary.txt",
+                "raw_data_qc/GID1A_output_2_pe_1_fastqc_data.txt",
+                "raw_data_qc/GID1A_output_2_pe_2_falco_report.html",
+                "raw_data_qc/GID1A_output_2_pe_2_falco_summary.txt",
+                "raw_data_qc/GID1A_output_2_pe_2_fastqc_data.txt",
                 "variant_effect_inspection_tool",
                 "variant_effect_inspection_tool/structure_data.json",
                 "variant_effect_inspection_tool/variant_effect_inspection_tool.html"
             ]
         ],
-        "timestamp": "2026-11-06T19:31:52.175022",
+        "timestamp": "2026-12-06T21:27:22.215611",
         "meta": {
             "nf-test": "0.9.4",
-            "nextflow": "25.10.4"
+            "nextflow": "26.10.0"
         }
     }
 }
