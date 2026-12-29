@@ -1,6 +1,6 @@
 ---
 # yaml-language-server: $schema=https://raw.githubusercontent.com/nf-core/modules/master/modules/environment-schema.json
-# Shared by the three Python report modules. Keep the copies identical:
+# Shared by the four Python modules that use it. Keep the copies identical:
 # the one container image these modules use is built from exactly this list.
 channels:
   - conda-forge

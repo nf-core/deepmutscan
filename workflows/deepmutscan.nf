@@ -231,7 +231,7 @@ workflow DEEPMUTSCAN {
 
       // 2. per pool, reporting only: signature fit of the error spectrum - the false-double rates, the
       //    sample's wildtype-template rates (if any) and the excess of the former over the latter
-      if (!params.skip_error_signatures) {
+      if (!asBool(params.skip_error_signatures)) {
         def ch_ev_sum = DMSANALYSIS_PROCESS_VARIANT_COUNTS.out.evidence.join(DMSANALYSIS_PROCESS_VARIANT_COUNTS.out.summary)  // (meta, evidence, summary)
         // wildtype-template evidence of every sample, as one map sample -> [evidence, ...] (empty if none)
         def ch_wt_by_sample = ch_ev_sum

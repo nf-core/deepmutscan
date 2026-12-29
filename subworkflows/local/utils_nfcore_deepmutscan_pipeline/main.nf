@@ -280,11 +280,11 @@ def validateSamplesheet(metas) {
     // One biological sample per run
     def samples = metas.collect { meta -> meta.sample }.unique()
     if (samples.size() > 1) {
-        error("[samplesheet] nf-core/deepmutscan v1.0.0 supports one biological sample per run (found: ${samples.join(', ')}). Please split the samplesheet and run the pipeline once per sample.")
+        error("[samplesheet] nf-core/deepmutscan supports one biological sample per run (found: ${samples.join(', ')}). Please split the samplesheet and run the pipeline once per sample.")
     }
 
     // Fitness estimation pairs input and output libraries by replicate number
-    if (params.fitness) {
+    if (asBool(params.fitness)) {
         def input_reps  = metas.findAll { meta -> meta.type == 'input'  }.collect { meta -> meta.replicate }.sort()
         def output_reps = metas.findAll { meta -> meta.type == 'output' }.collect { meta -> meta.replicate }.sort()
         if (!input_reps || !output_reps) {
