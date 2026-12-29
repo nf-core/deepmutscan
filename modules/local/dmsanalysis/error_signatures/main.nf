@@ -7,9 +7,9 @@ process DMSANALYSIS_ERROR_SIGNATURES {
 
     conda "${moduleDir}/environment.yml"
 
-    container "${ workflow.containerEngine == 'singularity' && !task.ext.singularity_pull_docker_container
-        ? 'https://depot.galaxyproject.org/singularity/pandas:2.2.1'
-        : 'quay.io/biocontainers/pandas:2.2.1' }"
+    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
+        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/f7/f727259d394cff047a26f3e3fa3a43e1a7a1c9dc51a35e6def7aa90a2085bb7b/data'
+        : 'community.wave.seqera.io/library/numpy_pandas_python:cfb38dbf0574e16d'}"
 
     input:
     tuple val(meta), path(evidence, stageAs: 'ev??/*'), path(summaries, stageAs: 'sm??/*'), path(wt_evidence, stageAs: 'wt??/*'), path(rates, stageAs: 'rt/*')
