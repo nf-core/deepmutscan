@@ -1,0 +1,154 @@
+name: "visualization_library_qc"
+description: Library QC of one library in one task - count and counts-per-coverage heatmaps, sliding-window count and coverage profiles along the ORF, the LogDiff distribution of counts per coverage and, optionally, the sequencing-depth rarefaction curve.
+keywords:
+  - deep mutational scanning
+  - dms
+  - visualization
+  - quality control
+  - heatmap
+  - coverage
+  - logdiff
+  - sequencing depth
+tools: null
+input:
+  - - meta:
+        type: map
+        description: |
+          Groovy Map containing sample information
+          e.g. `[ id:'test', single_end:false ]`
+    - variantCounts_filtered_by_library:
+        type: file
+        description: CSV table of the programmed variants with their counts, coverage and counts per coverage (error-corrected when correction ran)
+        pattern: "*.{csv}"
+    - variantCounts_for_heatmaps:
+        type: file
+        description: CSV table of counts and counts per coverage per position and mutant amino acid, formatted for the heatmaps
+        pattern: "*.{csv}"
+    - library_completed_variantCounts:
+        type: file
+        description: CSV table of every programmed variant, with 0 counts for the unobserved ones
+        pattern: "*.{csv}"
+  - - aa_seq:
+        type: file
+        description: Wildtype amino-acid sequence of the ORF, one line
+        pattern: "*.{txt}"
+  - - possible_mutations:
+        type: file
+        description: CSV table of all programmed codon variants (read for the rarefaction only)
+        pattern: "*.{csv}"
+  - - sliding_window_size:
+        type: integer
+        description: Window size (amino-acid positions) of the rolling count and coverage profiles
+  - - aimed_cov:
+        type: integer
+        description: Aimed counts per amino-acid variant, drawn as the required-coverage line
+  - - run_seqdepth:
+        type: boolean
+        description: Whether to compute the sequencing-depth rarefaction (SeqDepth.pdf, seqdepth_curve.csv)
+
+output:
+  - counts_heatmap:
+      - meta:
+          type: map
+          description: Groovy Map containing sample information
+      - counts_heatmap.pdf:
+          type: file
+          description: Heatmap of variant counts per position and mutant amino acid
+          pattern: "counts_heatmap.pdf"
+  - counts_per_cov_heatmap:
+      - meta:
+          type: map
+          description: Groovy Map containing sample information
+      - counts_per_cov_heatmap.pdf:
+          type: file
+          description: Heatmap of counts per coverage per position and mutant amino acid
+          pattern: "counts_per_cov_heatmap.pdf"
+  - rolling_counts:
+      - meta:
+          type: map
+          description: Groovy Map containing sample information
+      - rolling_counts.pdf:
+          type: file
+          description: Sliding-window variant counts along the ORF, by number of changed nucleotides per codon
+          pattern: "rolling_counts.pdf"
+  - rolling_counts_per_cov:
+      - meta:
+          type: map
+          description: Groovy Map containing sample information
+      - rolling_counts_per_cov.pdf:
+          type: file
+          description: Sliding-window counts per coverage along the ORF, by number of changed nucleotides per codon
+          pattern: "rolling_counts_per_cov.pdf"
+  - rolling_coverage:
+      - meta:
+          type: map
+          description: Groovy Map containing sample information
+      - rolling_coverage.pdf:
+          type: file
+          description: Sliding-window sequencing coverage along the ORF, with the coverage required for `aimed_cov` counts per variant
+          pattern: "rolling_coverage.pdf"
+  - logdiff_plot:
+      - meta:
+          type: map
+          description: Groovy Map containing sample information
+      - logdiff_plot.pdf:
+          type: file
+          description: Sorted, log-scale distribution of counts per coverage of all programmed variants, with LogDiff
+          pattern: "logdiff_plot.pdf"
+  - logdiff_varying_bases:
+      - meta:
+          type: map
+          description: Groovy Map containing sample information
+      - logdiff_varying_bases.pdf:
+          type: file
+          description: The same distribution, coloured by the number of changed nucleotides per codon
+          pattern: "logdiff_varying_bases.pdf"
+  - SeqDepth:
+      - meta:
+          type: map
+          description: Groovy Map containing sample information
+      - SeqDepth.pdf:
+          type: file
+          description: Sequencing-depth rarefaction curve (only with run_seqdepth)
+          pattern: "SeqDepth.pdf"
+  - curve:
+      - meta:
+          type: map
+          description: Groovy Map containing sample information
+      - seqdepth_curve.csv:
+          type: file
+          description: Rarefaction curve points, re-plotted interactively by the summary report (only with run_seqdepth)
+          pattern: "seqdepth_curve.csv"
+  - versions:
+      - versions.yml:
+          type: file
+          description: File containing software versions
+          pattern: "versions.yml"
+
+authors:
+  - "@BenjaminWehnert1008"
+  - "@MaximilianStammnitz"
+containers:
+  docker:
+    linux/arm64:
+      name: community.wave.seqera.io/library/bioconductor-edger_bioconductor-impute_bioconductor-limma_dms-fdmcorrect_pruned:eb9c67f0bb37af3d
+      build_id: bd-eb9c67f0bb37af3d_1
+      scan_id: sc-e7e364da4422530e_1
+    linux/amd64:
+      name: community.wave.seqera.io/library/bioconductor-edger_bioconductor-impute_bioconductor-limma_dms-fdmcorrect_pruned:be9da4b29f56a3d0
+      build_id: bd-be9da4b29f56a3d0_1
+      scan_id: sc-b58d72517313fe11_1
+  singularity:
+    linux/amd64:
+      name: oras://community.wave.seqera.io/library/bioconductor-edger_bioconductor-impute_bioconductor-limma_dms-fdmcorrect_pruned:396e0feac8ac61b9
+      build_id: bd-396e0feac8ac61b9_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/e2/e2d657c330e5ac4dcc3b40ef513d377367e60c293e01003906877e40f6865d75/data
+    linux/arm64:
+      name: oras://community.wave.seqera.io/library/bioconductor-edger_bioconductor-impute_bioconductor-limma_dms-fdmcorrect_pruned:398a3d0efdf8d7c1
+      build_id: bd-398a3d0efdf8d7c1_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/00/0088037623e1808bc9fd91628123a8b57da15ecc509c8ceaad1f252e8cc15edf/data
+  conda:
+    linux/amd64:
+      lock_file: modules/local/visualization/library_qc/.conda-lock/linux_amd64-bd-be9da4b29f56a3d0_1.txt
+    linux/arm64:
+      lock_file: modules/local/visualization/library_qc/.conda-lock/linux_arm64-bd-eb9c67f0bb37af3d_1.txt

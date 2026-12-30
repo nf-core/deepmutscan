@@ -6,10 +6,10 @@
 </h1>
 
 [![GitHub Actions CI Status](https://github.com/nf-core/deepmutscan/actions/workflows/nf-test.yml/badge.svg)](https://github.com/nf-core/deepmutscan/actions/workflows/nf-test.yml)
-[![GitHub Actions Linting Status](https://github.com/nf-core/deepmutscan/actions/workflows/linting.yml/badge.svg)](https://github.com/nf-core/deepmutscan/actions/workflows/linting.yml)[![AWS CI](https://img.shields.io/badge/CI%20tests-full%20size-FF9900?labelColor=000000&logo=Amazon%20AWS)](https://nf-co.re/deepmutscan/results)[![Cite with Zenodo](http://img.shields.io/badge/DOI-10.5281/zenodo.XXXXXXX-1073c8?labelColor=000000)](https://doi.org/10.5281/zenodo.XXXXXXX)
+[![GitHub Actions Linting Status](https://github.com/nf-core/deepmutscan/actions/workflows/linting.yml/badge.svg)](https://github.com/nf-core/deepmutscan/actions/workflows/linting.yml)[![AWS CI](https://img.shields.io/badge/CI%20tests-full%20size-FF9900?labelColor=000000&logo=Amazon%20AWS)](https://nf-co.re/deepmutscan/results)[![Cite with Zenodo](http://img.shields.io/badge/DOI-10.5281/zenodo.24218965-1073c8?labelColor=000000)](https://doi.org/10.5281/zenodo.24218965)
 [![nf-test](https://img.shields.io/badge/unit_tests-nf--test-337ab7.svg)](https://www.nf-test.com)
 
-[![Nextflow](https://img.shields.io/badge/version-%E2%89%A525.10.4-green?style=flat&logo=nextflow&logoColor=white&color=%230DC09D&link=https%3A%2F%2Fnextflow.io)](https://www.nextflow.io/)
+[![Nextflow](https://img.shields.io/badge/version-%E2%89%A526.10.0-green?style=flat&logo=nextflow&logoColor=white&color=%230DC09D&link=https%3A%2F%2Fnextflow.io)](https://www.nextflow.io/)
 [![nf-core template version](https://img.shields.io/badge/nf--core_template-4.2.2-green?style=flat&logo=nfcore&logoColor=white&color=%2324B064&link=https%3A%2F%2Fnf-co.re)](https://github.com/nf-core/tools/releases/tag/4.2.2)
 [![run with conda](http://img.shields.io/badge/run%20with-conda-3EB049?labelColor=000000&logo=anaconda)](https://docs.conda.io/en/latest/)
 [![run with docker](https://img.shields.io/badge/run%20with-docker-0db7ed?labelColor=000000&logo=docker)](https://www.docker.com/)
@@ -22,36 +22,37 @@
 
 **nf-core/deepmutscan** is a workflow designed for the analysis of deep mutational scanning (DMS) data. DMS enables researchers to experimentally measure the fitness effects of thousands of gene variants simultaneously, helping to classify disease-causing mutants in human and other species populations, and to learn the fundamental rules of protein architecture, small-molecule binding, mRNA splicing, viral evolution and many other quantifiable phenotypes.
 
-While DNA synthesis and sequencing technologies have advanced substantially, long open reading frame (ORF) targets still present a major challenge for DMS studies. Shotgun DNA sequencing of randomly fragmented variant libraries can greatly speed up the inference of long ORF mutant fitness landscapes, as it avoids the need for library barcoding or multi-tile sequencing. We have designed `nf-core/deepmutscan` to unlock shotgun sequencing-based DMS studies on long ORFs, and to simplify and standardise the bioinformatics steps involved in processing such experiments – from read alignment to QC reporting, variant count error correction and fitness landscape inference. Amplicon (tile) sequencing data can be processed in the same way.
+While DNA synthesis and sequencing technologies have advanced substantially, long open reading frame (ORF) targets still present a major challenge for DMS studies. Shotgun DNA sequencing of randomly fragmented variant libraries can greatly speed up the inference of long ORF mutant fitness landscapes, as it avoids the need for library barcoding or multi-tile sequencing. We have designed `nf-core/deepmutscan` to unlock shotgun sequencing-based DMS studies on long ORFs, and to simplify and standardise the general bioinformatics steps involved in processing data from DMS experiments – from read alignment to QC reporting, variant count error correction and fitness landscape inference.
 
 ![nf-core/deepmutscan workflow](docs/images/pipeline.png)
 
 ## Major features
 
-- End-to-end processing of DMS libraries from shotgun (randomly fragmented) or amplicon short-read sequencing
-- Light-weight variant counter with base-quality and read-edge filters, replacing `GATK AnalyzeSaturationMutagenesis`
-- Intrinsic sequencing-error correction of single-nucleotide variant counts from read-linked false double mutants (maximum-likelihood or empirical-Bayes estimators), or from additional wildtype template sequencing
-- Read QC with [FastQC](https://www.bioinformatics.babraham.ac.uk/projects/fastqc/), aggregated across all libraries with [MultiQC](https://multiqc.info/)
+- End-to-end processing of DMS libraries from shotgun (randomly fragmented) or tiled amplicon short-read sequencing
+- Read QC with `Falco` (FastQC's analyses, in C++), aggregated across all libraries with `MultiQC`
+- Faster sequencing read alignment with `bwa-mem3`
+- C/HTSlib variant counter ([`dms-count`](https://github.com/MaximilianStammnitz/dms-count)) with base-quality and read-edge filters, replacing `GATK AnalyzeSaturationMutagenesis`
+- Intrinsic sequencing-error correction of single-nucleotide variant counts from read-linked false double mutants ([`dms-fdmcorrect`](https://github.com/MaximilianStammnitz/dms-fdmcorrect)), or from additional wildtype template sequencing
 - Library quality control: mutant count heatmaps, positional coverage and mutation-type biases, sequencing-depth rarefaction
-- Fitness estimation with a built-in log-ratio estimator, plus optional [DiMSum](https://github.com/lehner-lab/DiMSum) and [mutscan](https://github.com/fmicompbio/mutscan)
-- Support for degenerate codon libraries (NNK, NNS, NNH, NNN and combinations), e.g. from nicking mutagenesis, and for custom (position-specific) codon libraries, e.g. from Twist tiles
-- A single, self-contained HTML report per run, and an optional interactive 3D variant effect inspection tool when a wildtype structure is supplied
-- Containerisation via Docker, Singularity/Apptainer and Conda; scalability across HPC and cloud systems
+- Fitness estimation with a built-in log-ratio estimator, or optional statistics modules `DiMSum` and `mutscan`
+- Support for degenerate codon libraries (NNK, NNS, NNH, NNN and combinations) and for custom (position-specific) codon libraries
+- One self-contained HTML report per run, and an optional interactive 3D variant effect inspection tool when a wildtype structure is supplied
+- Containerisation via Docker, Singularity/Apptainer and Conda; scalability across HPC and cloud systems; a carbon-footprint estimate of every run
 
 For more details on the individual steps, please read the [usage documentation](https://nf-co.re/deepmutscan/usage).
 
 ## Pipeline summary
 
-1. Input FASTQ checks ([`fq lint`](https://github.com/stjude-rust-labs/fq)) and raw read QC ([`FastQC`](https://www.bioinformatics.babraham.ac.uk/projects/fastqc/))
+1. Raw data QC, one task per library: input FASTQ checks ([`dms-data-lint`](https://github.com/MaximilianStammnitz/dms-data-lint)) and read quality reports ([`Falco`](https://github.com/smithlabcode/falco))
 2. Merging of overlapping read pairs into consensus reads for base error reduction ([`vsearch --fastq_mergepairs`](https://github.com/torognes/vsearch))
-3. Alignment of the merged reads to the reference ORF ([`BWA-MEM`](https://github.com/lh3/bwa))
-4. Filtering of unmapped, secondary, supplementary, low mapping-quality and indel-containing alignments, sorting and indexing ([`samtools`](https://www.htslib.org/))
-5. Variant counting (custom counter built on [`pysam`](https://github.com/pysam-developers/pysam) and [`polars`](https://pola.rs))
+3. Alignment of the merged reads to the reference ORF ([`bwa-mem3`](https://github.com/fg-labs/bwa-mem3))
+4. Filtering of unmapped, secondary, supplementary and low mapping-quality alignments ([`samtools`](https://www.htslib.org/))
+5. Variant counting from the alignment stream, skipping indel-containing reads ([`dms-count`](https://github.com/MaximilianStammnitz/dms-count), a single-pass counter in C); steps 2-5 run as one stream per library
 6. Annotation and filtering of variant counts against the programmed mutagenesis library
-7. Single-nucleotide variant sequencing-error correction via false double mutants or wildtype sequencing
+7. Single-nucleotide variant sequencing-error correction via false double mutants ([`dms-fdmcorrect`](https://github.com/MaximilianStammnitz/dms-fdmcorrect)), or via wildtype sequencing
 8. DMS library quality control and visualisation
 9. _Optional:_ fitness estimation from matched input/output samples (default estimator, [`DiMSum`](https://github.com/lehner-lab/DiMSum), [`mutscan`](https://github.com/fmicompbio/mutscan)) and interactive 3D variant effect inspection tool ([`3Dmol.js`](https://3dmol.csb.pitt.edu/))
-10. An all-in-one `deepmutscan_report.html`
+10. An all-in-one `deepmutscan_report.html`, the [MultiQC](https://github.com/multiqc/multiqc) report and a carbon-footprint estimate of the run ([`nf-co2footprint`](https://nextflow-io.github.io/nf-co2footprint/))
 
 ## Usage
 
@@ -116,10 +117,7 @@ For scientific discussions around the use of this pipeline (e.g. on experimental
 
 If you use `nf-core/deepmutscan` for your analysis, please cite it as follows:
 
-> Wehnert B, et al. _bioRxiv_ preprint (in preparation).
-
-<!-- Add the Zenodo DOI after the first release: -->
-<!-- If you use nf-core/deepmutscan for your analysis, please cite it using the following doi: [10.5281/zenodo.XXXXXX](https://doi.org/10.5281/zenodo.XXXXXX) -->
+> Wehnert B, et al. _bioRxiv_ preprint (in preparation). Zenodo DOI: [10.5281/zenodo.24218965](https://doi.org/10.5281/zenodo.24218965)
 
 An extensive list of references for the tools used by the pipeline can be found in the [`CITATIONS.md`](CITATIONS.md) file.
 

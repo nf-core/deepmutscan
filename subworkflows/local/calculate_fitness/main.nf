@@ -3,14 +3,9 @@
     IMPORT MODULES
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 */
-include { MERGE_COUNTS }             from '../../../modules/local/fitness/merge_counts/main'
-include { EXPDESIGN_FITNESS }        from '../../../modules/local/fitness/fitness_experimental_design/main'
-include { FIND_SYNONYMOUS_MUTATION } from '../../../modules/local/fitness/find_synonymous_mutation/main'
-include { FITNESS_CALCULATION }      from '../../../modules/local/fitness/fitness_calculation/main'
-include { FITNESS_QC }               from '../../../modules/local/fitness/fitness_QC/main'
-include { FITNESS_HEATMAP }          from '../../../modules/local/fitness/fitness_heatmap/main'
-include { RUN_DIMSUM }               from '../../../modules/local/fitness/run_dimsum/main'
-include { RUN_MUTSCAN }              from '../../../modules/local/fitness/run_mutscan/main'
+include { FITNESS_ESTIMATION } from '../../../modules/local/fitness/fitness_estimation/main'
+include { RUN_DIMSUM }         from '../../../modules/local/fitness/run_dimsum/main'
+include { RUN_MUTSCAN }        from '../../../modules/local/fitness/run_mutscan/main'
 
 /*
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -21,89 +16,69 @@ include { RUN_MUTSCAN }              from '../../../modules/local/fitness/run_mu
 workflow CALCULATE_FITNESS {
 
     take:
-    ch_fitness_input    // channel: output from COUNTS_TO_FITNESS (grouped by sample/replicate logic)
+    ch_counts           // channel: tuple(val(meta), path) - each library's variant counts (error-corrected, if a correction ran)
     ch_samplesheet_csv  // value channel: path to samplesheet csv
     ch_fasta            // value channel: tuple([meta], path(fasta))
     val_reading_frame   // value channel: reading frame param
-    ch_aa_seq           // value channel: tuple([meta], path(aa_seq)) from DMSANALYSIS_AASEQ (for heatmap)
+    ch_aa_seq           // value channel: tuple([meta], path(aa_seq)) from DMSANALYSIS_REFERENCE_TABLES (for heatmap)
     val_run_dimsum      // value: boolean, run DiMSum
     val_run_mutscan     // value: boolean, run mutscan
 
     main:
     ch_versions = Channel.empty()
 
-    // 1. Group per biological sample and merge counts
-    ch_fitness_input
-        .map { meta, tsv ->
+    // 1. Group per biological sample
+    ch_counts
+        .map { meta, csv ->
             def s  = meta.sample as String
             def id = meta.id     as String
             def base = s ? (s.replaceFirst(/_(input|output|quality)\d+$/, ''))
                        : (id?.tokenize('_')?.first())
-            tuple(base as String, tuple(meta, tsv))
+            tuple(base as String, meta, csv)
         }
         .groupTuple()
-        .map { base, pairs ->
-            // sort by replicate so the staged file order is deterministic (cacheable)
-            def inputs  = pairs.findAll { it[0].type == 'input'  }.sort { it[0].replicate }.collect { it[1] }
-            def outputs = pairs.findAll { it[0].type == 'output' }.sort { it[0].replicate }.collect { it[1] }
-            tuple([sample: base], inputs, outputs)
+        .map { base, metas, csvs ->
+            // inputs and outputs by replicate (the order in which their tables are merged), then the
+            // sample's other libraries by id, whose tables are written as well; a fixed order keeps the
+            // staged files deterministic (cacheable)
+            def idx = (0..<metas.size()).toList().sort { a, b ->
+                def ra = libraryRank(metas[a])
+                def rb = libraryRank(metas[b])
+                ra != rb ? ra <=> rb : (ra < 2 ? metas[a].replicate <=> metas[b].replicate : metas[a].id <=> metas[b].id)
+            }
+            def libs = idx.collect { i -> metas[i] }
+            tuple([sample: base], libs, idx.collect { i -> csvs[i] })
         }
-        .filter { smeta, ins, outs -> ins && outs }
+        .filter { _smeta, libs, _csvs -> libs.any { m -> m.type == 'input' } && libs.any { m -> m.type == 'output' } }
+        .map { smeta, libs, csvs ->
+            tuple(smeta, libs.collect { m -> m.id }.join(' '), libs.collect { m -> m.type }.join(' '), csvs)
+        }
         .set { ch_fitness_bundled }
 
-    // 2. Merge Counts
-    MERGE_COUNTS( ch_fitness_bundled )
-    ch_versions = ch_versions.mix(MERGE_COUNTS.out.versions)
-
-    // 3. Experimental Design
-    EXPDESIGN_FITNESS( ch_samplesheet_csv )
-    ch_versions = ch_versions.mix(EXPDESIGN_FITNESS.out.versions)
-
-    // 4. Find Synonymous Mutations (the reference and the reading frame are value channels)
-    FIND_SYNONYMOUS_MUTATION(
-        MERGE_COUNTS.out.merged_counts,
-        ch_fasta.map { _meta, fasta -> fasta },
-        val_reading_frame
-    )
-    ch_versions = ch_versions.mix(FIND_SYNONYMOUS_MUTATION.out.versions)
-
-
-    // 5. Align Channels for Fitness Calculation
-
-    // Key counts and WT by biological sample name
-    def ch_counts_keyed_d = MERGE_COUNTS.out.merged_counts
-        .map { smp, counts -> tuple(smp.sample as String, smp, counts) }
-
-    def ch_wt_keyed_d = FIND_SYNONYMOUS_MUTATION.out.synonymous_wt
-        .map { smp, wt -> tuple(smp.sample as String, wt) }
-
-    // Join by key
-    def ch_counts_wt_d = ch_counts_keyed_d.join(ch_wt_keyed_d)
-        .map { key, smp, counts, wt -> tuple(smp, counts, wt) }
-
-    // Final aligned channels; the experimental design is a value channel (one samplesheet per run)
-    def ch_run_counts_d = ch_counts_wt_d.map { smp, counts, wt -> tuple(smp, counts) }
-    def ch_run_wt_d     = ch_counts_wt_d.map { smp, counts, wt -> wt }
-    def ch_run_exp_d    = EXPDESIGN_FITNESS.out.experimental_design
-
-    // 6. Run Fitness Calculation & QC
-    FITNESS_CALCULATION(
-        ch_run_counts_d,
-        ch_run_exp_d,
-        ch_run_wt_d,
+    // 2. Default fitness estimation: one task per sample writes each library's counts in DiMSum's
+    //    input format, merges them, derives the experimental design, picks the synonymous wildtype
+    //    proxy, estimates fitness and draws the QC plots and heatmaps. The run-level inputs are value
+    //    channels, so every sample gets them.
+    FITNESS_ESTIMATION(
+        ch_fitness_bundled,                       // tuple(val(sample), val(library_ids), val(library_types), path(counts))
+        ch_samplesheet_csv,                       // path(samplesheet)
+        ch_fasta.map { _meta, fasta -> fasta },   // path(fasta)
+        val_reading_frame,                        // val(pos_range)
+        ch_aa_seq.map { _meta, aa -> aa },        // path(aa_seq.txt)
         params.min_counts,
         params.output_pseudocount
     )
-    ch_versions = ch_versions.mix(FITNESS_CALCULATION.out.versions)
+    ch_versions = ch_versions.mix(FITNESS_ESTIMATION.out.versions)
 
-    FITNESS_QC( FITNESS_CALCULATION.out.fitness_estimation )
-    ch_versions = ch_versions.mix(FITNESS_QC.out.versions)
+    // 3. The tables DiMSum and mutscan take, aligned per sample: the merged counts with their own
+    //    synonymous wildtype proxy and experimental design (all three are outputs of the same task)
+    def ch_tables = FITNESS_ESTIMATION.out.merged_counts
+        .join(FITNESS_ESTIMATION.out.synonymous_wt)
+        .join(FITNESS_ESTIMATION.out.experimental_design)   // (sample, counts, wt, design)
 
-    FITNESS_HEATMAP(
-        FITNESS_CALCULATION.out.fitness_estimation,
-        ch_aa_seq
-    )
-    ch_versions = ch_versions.mix(FITNESS_HEATMAP.out.versions)
+    def ch_run_counts_d = ch_tables.map { smp, counts, _wt, _design -> tuple(smp, counts) }
+    def ch_run_wt_d     = ch_tables.map { _smp, _counts, wt, _design -> wt }
+    def ch_run_exp_d    = ch_tables.map { _smp, _counts, _wt, design -> design }
 
     // DiMSum and mutscan are optional, so their artefact channels start empty and are only filled
     // when the tool actually ran - the summary report then simply omits the section.
@@ -116,13 +91,15 @@ workflow CALCULATE_FITNESS {
             ch_run_wt_d,
             ch_run_exp_d,
             params.min_counts,
-            params.output_pseudocount
+            params.output_pseudocount,
+            file("${projectDir}/assets/dimsum/report.Rmd", checkIfExists: true),
+            file("${projectDir}/assets/dimsum/Dumpling.png", checkIfExists: true)
         )
         ch_versions = ch_versions.mix(RUN_DIMSUM.out.versions)
         ch_dimsum_dir = RUN_DIMSUM.out.results_dir
     }
 
-    // 8. Run Mutscan
+    // 4. Run Mutscan
     if (val_run_mutscan) {
         RUN_MUTSCAN(
             ch_run_counts_d,
@@ -135,12 +112,17 @@ workflow CALCULATE_FITNESS {
     }
 
     emit:
-    fitness_estimation = FITNESS_CALCULATION.out.fitness_estimation
+    fitness_estimation = FITNESS_ESTIMATION.out.fitness_estimation
     // artefacts the all-in-one report embeds
-    fitness_plots      = FITNESS_QC.out.counts_corr_pdf
-                            .mix(FITNESS_QC.out.fitness_corr_pdf)
-                            .mix(FITNESS_HEATMAP.out.fitness_heatmap)
+    fitness_plots      = FITNESS_ESTIMATION.out.counts_corr_pdf
+                            .mix(FITNESS_ESTIMATION.out.fitness_corr_pdf)
+                            .mix(FITNESS_ESTIMATION.out.fitness_heatmap)
     mutscan_plots      = ch_mutscan_plots
     dimsum_dir         = ch_dimsum_dir
     versions           = ch_versions
+}
+
+// Merge order of a library within its sample: inputs, then outputs, then any other libraries
+def libraryRank(meta) {
+    return meta.type == 'input' ? 0 : (meta.type == 'output' ? 1 : 2)
 }
